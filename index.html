@@ -157,6 +157,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .fxsum span{background:rgba(0,0,0,.55);color:#ffd9a3;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px}
 #book.arrange .pic{touch-action:none;cursor:move;outline:2px dashed rgba(255,159,46,.9);outline-offset:4px}
 #book.arrange .pic.drag{outline-style:solid}
+.donebar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:28;display:flex;align-items:center;gap:12px;background:#2a251e;border-radius:999px;padding:8px 8px 8px 18px;box-shadow:0 8px 24px rgba(0,0,0,.6);white-space:nowrap}
+.donebar span{font-size:14px;font-weight:700;color:#ffd9a3}
+.donebar .btn{min-height:48px;padding:10px 28px}
+#book.arrange{padding-bottom:90px}
 #book.arrange .pic.drag img{box-shadow:6px 14px 22px rgba(0,0,0,.6)}
 .memo{background:#2a251e;border-radius:12px;padding:14px;margin-bottom:22px}
 .tabs .grow{flex:1}
@@ -360,6 +364,8 @@ video{position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;t
     <div class="row"><button class="btn" id="toBook">アルバム帳に貼る</button><button class="btn" id="toBoard">コルクボードに貼る</button><button class="btn ghost" id="stickClose">閉じる</button></div>
   </div>
 </div>
+
+<div class="donebar" id="doneBar" hidden><span>写真をドラッグして移動</span><button class="btn" id="doneBtn">完了</button></div>
 
 <div class="toast" id="toast" hidden></div>
 
@@ -1121,7 +1127,7 @@ const TAPES = ['#d9b36c', '#9cc4b8', '#e2a3a0', '#c7c0e0'];
 const SLOTS = {1:[[15,20,70]], 2:[[7,15,52],[41,50,52]], 3:[[6,14,46],[50,30,44],[12,56,44]], 4:[[5,14,43],[52,17,43],[6,55,43],[51,57,43]]};
 const bookPages = async () => (await all('book')).sort((a, b) => a.n - b.n);
 function showTab(t) {
-  if (t !== 'book') arrange = false;
+  if (t !== 'book') { arrange = false; $('#doneBar').hidden = true; }
   albumTab = t;
   document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === t));
   $('#rolls').hidden = $('#memory').hidden = t !== 'rolls'; $('#book').hidden = t !== 'book'; $('#board').hidden = t !== 'board';
@@ -1155,14 +1161,14 @@ async function drawBook() {
     const yel = Math.max(0, ...items.map(([, ph]) => ageK(ph)));
     html.push(`<div class="page" style="--yel:${(.05 + .2 * yel).toFixed(3)}"><div class="ptitle" data-title="${pg.id}">${title || 'タイトルを書く'}</div>${figs}<div class="pno">${pg.n}</div></div>`);
   }
-  box.classList.toggle('sticky', S.paper === 'sticky'); box.classList.toggle('arrange', arrange);
+  box.classList.toggle('sticky', S.paper === 'sticky'); box.classList.toggle('arrange', arrange); $('#doneBar').hidden = !arrange;
   const tools = `<div class="btools"><button class="opt" id="impBtn">＋ 端末の写真</button><button class="opt" id="moveBtn" aria-pressed="${arrange}">${arrange ? '動かし終わる' : '位置を動かす'}</button><button class="opt" id="paperBtn" aria-pressed="${S.paper === 'sticky'}">${S.paper === 'sticky' ? '台紙:粘着' : '台紙:ふつう'}</button></div>`;
   box.innerHTML = tools + (ps.length ? `<div class="pages">${html.join('')}</div><p class="note" style="margin-top:10px">${arrange ? '写真をドラッグして、好きな場所へ動かせます。動かした写真がいちばん上に重なります。' : '写真やタイトルをタップすると、メモを書けます。<br>「位置を動かす」で、貼る位置を変えられます。'}</p>` : '<p class="empty">アルバム帳はまだ空です。<br>写真を開いて「アルバム帳へ」を押すと、<br>ここに貼られていきます。<br>上の「＋ 端末の写真」から、端末の写真も貼れます。</p>');
   setTimeout(() => old.forEach(u => URL.revokeObjectURL(u)), 2000);
 }
 $('#book').onclick = async e => {
   if (e.target.closest('#impBtn')) { $('#impIn').click(); return; }
-  if (e.target.closest('#moveBtn')) { arrange = !arrange; drawBook(); if (arrange) toast('写真をドラッグして動かせます'); return; }
+  if (e.target.closest('#moveBtn')) { setArrange(!arrange); return; }
   if (e.target.closest('#paperBtn')) { S.paper = S.paper === 'sticky' ? 'paper' : 'sticky'; saveS(); drawBook(); toast(S.paper === 'sticky' ? 'なつかしい粘着アルバムの台紙にしました' : 'ふつうの台紙にもどしました'); return; }
   if (arrange || bookDragged) { bookDragged = false; return; }
   const t = e.target.closest('[data-title]'), f = e.target.closest('[data-pg]');
@@ -1194,6 +1200,8 @@ $('#capDel').onclick = async () => {
 };
 
 /* ---------- book: move photos ---------- */
+function setArrange(on) { arrange = on; pDrag = null; $('#doneBar').hidden = !on; drawBook(); if (!on) toast('位置を保存しました'); }
+$('#doneBtn').addEventListener('click', () => setArrange(false));
 $('#book').addEventListener('pointerdown', e => {
   if (!arrange) return;
   const el = e.target.closest('.pic'); if (!el) return;
@@ -1201,7 +1209,7 @@ $('#book').addEventListener('pointerdown', e => {
   const pr = el.closest('.page').getBoundingClientRect();
   const sib = [...el.parentNode.querySelectorAll('.pic')], maxZ = Math.max(1, ...sib.map(p => +p.style.zIndex || 1));
   el.style.zIndex = maxZ + 1;
-  pDrag = {el, sx:e.clientX, sy:e.clientY, x:parseFloat(el.style.left), y:parseFloat(el.style.top), pw:pr.width, ph:pr.height, moved:false};
+  pDrag = {el, id:e.pointerId, sx:e.clientX, sy:e.clientY, x:parseFloat(el.style.left), y:parseFloat(el.style.top), pw:pr.width, ph:pr.height, moved:false};
   el.setPointerCapture(e.pointerId); el.classList.add('drag');
 });
 $('#book').addEventListener('pointermove', e => {
@@ -1215,6 +1223,7 @@ $('#book').addEventListener('pointermove', e => {
 const pEnd = async () => {
   if (!pDrag) return;
   const d = pDrag; pDrag = null; d.el.classList.remove('drag');
+  try { d.el.releasePointerCapture(d.id); } catch (err) {}
   if (!d.moved) return;
   bookDragged = true; setTimeout(() => { bookDragged = false; }, 50); tick();
   const pg = (await bookPages()).find(p => p.id === d.el.dataset.pg), it = pg && pg.items[+d.el.dataset.k]; if (!it) return;
@@ -1366,6 +1375,7 @@ document.addEventListener('keydown', e => {
 });
 
 function showView(v) {
+  if (v !== 'album') { arrange = false; $('#doneBar').hidden = true; }
   curView = v; $('#cam').hidden = v !== 'cam'; $('#album').hidden = v !== 'album';
   if (v === 'album') { stopCam(); showTab(albumTab); } else { startCam(); fit(); }
 }
