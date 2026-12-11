@@ -50,7 +50,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .msg p{margin:0;color:#d6cec3;font-size:15px}
 .btn{justify-self:center;background:var(--amber);color:#1b1208;font-weight:800;border-radius:999px;padding:12px 24px;min-height:44px}
 .btn.ghost{background:#2c271f;color:var(--ink)}
-.opts{display:flex;gap:6px;padding:12px 2px 10px;overflow-x:auto;scrollbar-width:none;justify-content:safe center}
+.opts{display:flex;gap:6px;padding:12px 2px 10px;overflow-x:auto;scrollbar-width:none}
+.opts>.opt:first-child,.prints>.opt:first-child{margin-left:auto}
+.opts>.opt:last-child,.prints>.opt:last-child{margin-right:auto}
 .opts::-webkit-scrollbar{display:none}
 .opts .opt{flex:none;padding:6px 12px;font-size:13px}
 .opt{min-height:36px;padding:6px 14px;border-radius:999px;background:#2a251e;font-size:14px;font-weight:700;color:#cfc6b9;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
@@ -113,7 +115,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .slide{flex:0 0 100%;scroll-snap-align:center;display:grid;place-items:center;padding:8px}
 .slide img{max-width:100%;max-height:100%;object-fit:contain}
 .vfoot{display:flex;justify-content:center;gap:12px;padding:6px 16px calc(env(safe-area-inset-bottom,0px) + 14px)}
-.prints{display:flex;justify-content:safe center;gap:6px;padding:8px 16px 0;overflow-x:auto;scrollbar-width:none}
+.prints{display:flex;gap:6px;padding:8px 16px 0;overflow-x:auto;scrollbar-width:none}
 .prints .opt{flex:none;padding:6px 11px;font-size:13px}
 .prints .opt{background:#1d1a16}
 .prints .opt[aria-pressed=true]{background:var(--amber)}
@@ -123,11 +125,19 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .pips{display:flex;gap:4px}
 .pips i{width:8px;height:8px;border-radius:50%;background:#3b352d}
 .pips i.on{background:var(--amber)}
-.vfoot .btn{flex:1;max-width:150px;padding:12px 8px}
+.vfoot .btn{flex:1;max-width:150px;padding:12px 6px;white-space:nowrap;font-size:15px}
 .tabs{display:flex;gap:6px;margin-bottom:16px}
 .tabs .opt{min-height:40px;padding:6px 16px}
 .memo{background:#2a251e;border-radius:12px;padding:14px;margin-bottom:22px}
 .tabs .grow{flex:1}
+#ghost{opacity:.42;pointer-events:none}
+.lamp{position:absolute;top:12px;right:12px;z-index:3;display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.55);padding:6px 12px 6px 8px;border-radius:999px;font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}
+.lamp i{width:14px;height:14px;border-radius:50%;background:#ff3b22;box-shadow:0 0 12px #ff3b22}
+.lamp.blink i{animation:lampb .5s steps(1) infinite}
+.lamp.fast i{animation-duration:.2s}
+@keyframes lampb{50%{opacity:.15}}
+.mtag{position:absolute;left:12px;top:12px;z-index:3;background:rgba(0,0,0,.55);color:var(--amber);font-size:13px;font-weight:800;padding:5px 10px;border-radius:999px}
+.btools{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
 .envwrap{padding:120px 0 6px;display:grid;justify-items:center}
 .env{position:relative;width:min(100%,340px);aspect-ratio:1.55;perspective:900px;cursor:pointer}
 .env .eback,.env .front,.env .flap{position:absolute;left:0;right:0;border-radius:3px}
@@ -194,7 +204,10 @@ video{position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;t
   <div class="stage" id="stage">
     <div class="finder" id="finder">
       <canvas id="view"></canvas>
+      <canvas id="ghost"></canvas>
       <canvas id="stampPrev"></canvas>
+      <div class="lamp" id="lamp" hidden><i></i><span id="lampN">10</span></div>
+      <div class="mtag" id="mtag" hidden>多重露光・あと1回</div>
       <div class="flash" id="flash"></div>
       <div class="msg" id="msg" hidden><b id="msgT"></b><p id="msgP"></p><button class="btn" id="msgB"></button></div>
     </div>
@@ -204,6 +217,8 @@ video{position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;t
     <button class="opt" id="oFlash" aria-pressed="false">フラッシュ</button>
     <button class="opt" id="oLeak" aria-pressed="false">光もれ</button>
     <button class="opt" id="oDust" aria-pressed="false">ほこり</button>
+    <button class="opt" id="oTimer" aria-pressed="false">タイマー</button>
+    <button class="opt" id="oMulti" aria-pressed="false">多重露光</button>
     <button class="opt" id="oZoom">1×</button>
     <button class="opt" id="oOri">たて</button>
   </div>
@@ -232,6 +247,8 @@ video{position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;t
     <div class="chips" id="sizes"></div>
     <h3>現像にかかる時間</h3>
     <div class="chips" id="devs"></div>
+    <h3>コマの大きさ</h3>
+    <div class="chips" id="halfs"></div>
     <h3>巻き上げ</h3>
     <div class="chips" id="winds"></div>
     <div class="row">
@@ -253,6 +270,16 @@ video{position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;t
     <h2 id="capHead">写真のメモ</h2>
     <input class="input" id="capIn" maxlength="30" autocomplete="off">
     <div class="row"><button class="btn" id="capOk">決める</button><button class="btn ghost" id="capTilt">かたむきを変える</button><button class="btn ghost" id="capDel">はがす</button><button class="btn ghost" id="capClose">閉じる</button></div>
+  </div>
+</div>
+
+<input type="file" id="impIn" accept="image/*" multiple hidden>
+<div class="sheet" id="impSheet" hidden>
+  <div class="panel" role="dialog" aria-label="写真の色を選ぶ">
+    <h2>フィルムの色をつける?</h2>
+    <p class="note" id="impNote"></p>
+    <div class="films" id="impFilms"></div>
+    <div class="row"><button class="btn ghost" id="impClose">やめる</button></div>
   </div>
 </div>
 
@@ -279,7 +306,7 @@ const SIZES = [12, 27, 36];
 const DEVS = [['now','すぐ'],['hour','1時間後'],['morning','翌朝9時']];
 const filmById = id => FILMS.find(f => f.id === id) || FILMS[0];
 
-let S = {date:'date', leak:false, flash:false, dust:false, wind:false, print:'none', age:true, zoom:1, land:false, face:'environment', dev:'hour', size:27};
+let S = {date:'date', leak:false, flash:false, dust:false, wind:false, print:'none', age:true, timer:false, multi:false, half:false, zoom:1, land:false, face:'environment', dev:'hour', size:27};
 try { Object.assign(S, JSON.parse(localStorage.getItem('hitomaki.s') || '{}')); } catch (e) {}
 if (S.date === true) S.date = 'date'; if (S.date === false) S.date = 'off';
 const DATES = [['date','日付'],['time','日付+時刻'],['off','日付なし']];
@@ -420,6 +447,7 @@ function dust(x, W, H) {
 }
 
 /* ---------- elements & state ---------- */
+const ghost = document.querySelector('#ghost');
 const vid = $('#vid'), view = $('#view'), finder = $('#finder'), stampPrev = $('#stampPrev');
 const cap = document.createElement('canvas');
 let R = null, CR = null, stream = null, roll = null, busy = false, curView = 'cam';
@@ -441,14 +469,14 @@ const fmtLeft = ms => { const m = Math.max(1, Math.ceil(ms / 60000)); return m <
 /* ---------- layout ---------- */
 function fit() {
   const st = $('#stage').getBoundingClientRect();
-  const a = S.land ? 1.5 : 2 / 3;
+  const a = isLand() ? 1.5 : 2 / 3;
   let w = st.width - 14, h = w / a;
   if (h > st.height - 14) { h = st.height - 14; w = h * a; }
   finder.style.width = Math.max(0, w) + 'px'; finder.style.height = Math.max(0, h) + 'px';
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   view.width = Math.round(w * dpr); view.height = Math.round(h * dpr);
-  stampPrev.width = view.width; stampPrev.height = view.height;
-  drawStampPrev();
+  stampPrev.width = ghost.width = view.width; stampPrev.height = ghost.height = view.height;
+  drawStampPrev(); drawGhost();
 }
 function drawStampPrev() {
   const x = stampPrev.getContext('2d'); x.clearRect(0, 0, stampPrev.width, stampPrev.height);
@@ -515,6 +543,12 @@ function readyTime(now) {
 async function sendRoll() {
   if (!roll) return;
   if (!roll.shot) { await del('rolls', roll.id); roll = null; renderTop(); return; }
+  cancelTimer(); multiFirst = null; drawGhost();
+  if (roll.half && halfFirst) {
+    const out = pair(halfFirst, null), now = new Date(); halfFirst = null; delete roll.halfBlob;
+    if (S.date !== 'off') stamp(out.getContext('2d'), out.width, out.height, now, S.date);
+    savePhoto(roll, Math.ceil(roll.shot / 2), out, now, true);
+  }
   roll.sentAt = Date.now(); roll.readyAt = readyTime(roll.sentAt); roll.opened = false;
   await put('rolls', roll); const r = roll; roll = null; renderTop();
   toast(r.readyAt <= Date.now() ? '現像できました。アルバムで見られます' : `現像に出しました。${fmtTime(r.readyAt)}に仕上がります`);
@@ -522,15 +556,16 @@ async function sendRoll() {
 }
 async function loadRoll(film) {
   if (roll) await sendRoll();
-  roll = {id:'r' + Date.now(), film, total:S.size, shot:0, createdAt:Date.now()};
-  await put('rolls', roll); renderTop();
+  roll = {id:'r' + Date.now(), film, total:S.size * (S.half ? 2 : 1), half:S.half, shot:0, createdAt:Date.now()};
+  multiFirst = null; halfFirst = null;
+  await put('rolls', roll); renderTop(); renderOpts(); fit();
 }
 function renderTop() {
   const f = roll && filmById(roll.film);
   $('#filmBox').textContent = f ? f.iso : '—';
   $('#filmBox').style.background = f ? f.color : '#3a342c';
   $('#filmName').textContent = f ? f.name : 'フィルムなし';
-  $('#filmSub').textContent = f ? `${roll.total}枚撮り・タップで交換` : 'タップして入れる';
+  $('#filmSub').textContent = f ? `${roll.total}枚撮り${roll.half ? '(ハーフ)' : ''}・タップで交換` : 'タップして入れる';
   $('#left').textContent = roll ? roll.total - roll.shot : '--';
   $('#totalTxt').textContent = roll ? `/${roll.total}枚` : '枚';
   if (!roll) needWind = false;
@@ -540,35 +575,92 @@ function renderTop() {
   else if (roll && stream) hideMsg();
 }
 
+const isLand = () => S.land && !(roll && roll.half);
+let multiFirst = null, halfFirst = null;
+function drawGhost() {
+  const x = ghost.getContext('2d'); x.clearRect(0, 0, ghost.width, ghost.height);
+  $('#mtag').hidden = !multiFirst;
+  if (!multiFirst) return;
+  const sc = Math.max(ghost.width / multiFirst.width, ghost.height / multiFirst.height), w = multiFirst.width * sc, h = multiFirst.height * sc;
+  x.drawImage(multiFirst, (ghost.width - w) / 2, (ghost.height - h) / 2, w, h);
+}
+function blend(a, b) {
+  const c = document.createElement('canvas'); c.width = b.width; c.height = b.height;
+  const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height);
+  x.globalCompositeOperation = 'lighter'; x.globalAlpha = .62;
+  x.drawImage(a, 0, 0, c.width, c.height); x.drawImage(b, 0, 0);
+  return c;
+}
+function pair(a, b) {
+  const W = a.width, H = a.height, g = Math.round(W * .04), c = document.createElement('canvas');
+  c.width = W * 2 + g; c.height = H;
+  const x = c.getContext('2d'); x.fillStyle = '#0d0a07'; x.fillRect(0, 0, c.width, c.height);
+  x.drawImage(a, 0, 0);
+  if (b) x.drawImage(b, W + g, 0, W, H);
+  return c;
+}
+function savePhoto(r, idx, canvas, now, land) {
+  saving = saving.then(async () => {
+    const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', .9));
+    await put('photos', {id:r.id + '-' + idx, roll:r.id, film:r.film, idx, blob, takenAt:now.getTime(), land, half:!!r.half});
+    await put('rolls', r);
+    if (curView === 'album') renderAlbum();
+  }).catch(e => { console.error(e); toast('保存できませんでした'); });
+}
 async function shoot() {
   if (!roll || busy || needWind || !CR || !vid.videoWidth || roll.shot >= roll.total) return;
   busy = true; click();
   if (navigator.vibrate) navigator.vibrate(25);
   const fl = $('#flash'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go');
   try {
-    const aspect = S.land ? 1.5 : 2 / 3, cr = crop(vid.videoWidth, vid.videoHeight, aspect, S.zoom);
-    let W = vid.videoWidth * cr[2], H = vid.videoHeight * cr[3]; const k = Math.min(1, 2400 / Math.max(W, H));
+    const land = isLand(), aspect = land ? 1.5 : 2 / 3, cr = crop(vid.videoWidth, vid.videoHeight, aspect, S.zoom);
+    let W = vid.videoWidth * cr[2], H = vid.videoHeight * cr[3]; const k = Math.min(1, (roll.half ? 1600 : 2400) / Math.max(W, H));
     W = Math.round(W * k); H = Math.round(H * k); cap.width = W; cap.height = H;
     const leak = S.leak ? .45 + Math.random() * .55 : 0;
     CR.draw(vid, {cr, mir:S.face === 'user', fl:S.flash ? 1 : 0, tm:Math.random() * 500, p:curFilm().p, lk:leak, lp:[Math.random() < .5 ? -.05 : 1.05, Math.random()], gs:Math.max(1, H / 900)});
-    const c2 = document.createElement('canvas'); c2.width = W; c2.height = H;
-    const x = c2.getContext('2d'); x.drawImage(cap, 0, 0);
+    let c2 = document.createElement('canvas'); c2.width = W; c2.height = H;
+    c2.getContext('2d').drawImage(cap, 0, 0);
     const now = new Date();
-    if (S.dust) dust(x, W, H);
-    if (S.date !== 'off') stamp(x, W, H, now, S.date);
-    const r = roll, idx = ++r.shot, land = S.land, last = idx >= r.total;
+    if (S.multi) {
+      if (!multiFirst || multiFirst.width !== W) { multiFirst = c2; drawGhost(); busy = false; toast('もう1回撮ると、2枚が重なります'); return; }
+      c2 = blend(multiFirst, c2); multiFirst = null; drawGhost();
+    }
+    if (S.dust) dust(c2.getContext('2d'), W, H);
+    const r = roll, n = ++r.shot, last = n >= r.total;
     if (!last && S.wind) needWind = true;
+    let out = c2, outLand = land, idx = n;
+    if (r.half) {
+      idx = Math.ceil(n / 2);
+      if (n % 2 === 1 && !last) {
+        halfFirst = c2; renderTop(); busy = false;
+        saving = saving.then(async () => { r.halfBlob = await new Promise(res => c2.toBlob(res, 'image/jpeg', .9)); await put('rolls', r); }).catch(e => console.error(e));
+        return;
+      }
+      out = n % 2 === 1 ? pair(c2, null) : pair(halfFirst || c2, halfFirst ? c2 : null);
+      halfFirst = null; delete r.halfBlob; outLand = true;
+    }
+    if (S.date !== 'off') stamp(out.getContext('2d'), out.width, out.height, now, S.date);
     renderTop(); busy = false;
     if (last) { setTimeout(rewind, 250); sendRoll(); }
-    // encoding and saving run in order in the background so the next shot isn't blocked
-    saving = saving.then(async () => {
-      const blob = await new Promise(res => c2.toBlob(res, 'image/jpeg', .9));
-      await put('photos', {id:r.id + '-' + idx, roll:r.id, film:r.film, idx, blob, takenAt:now.getTime(), land});
-      await put('rolls', r);
-      if (curView === 'album') renderAlbum();
-    }).catch(e => { console.error(e); toast('保存できませんでした'); });
+    savePhoto(r, idx, out, now, outLand);
   } catch (e) { console.error(e); toast('うまく撮れませんでした。もう一度どうぞ'); busy = false; }
 }
+
+/* ---------- self timer ---------- */
+let timerId = null;
+function cancelTimer() { clearInterval(timerId); timerId = null; $('#lamp').hidden = true; }
+function onShutter() {
+  if (timerId) { cancelTimer(); toast('タイマーを止めました'); return; }
+  if (!S.timer || !roll || needWind) { shoot(); return; }
+  let n = 10; const lamp = $('#lamp');
+  lamp.hidden = false; lamp.className = 'lamp blink'; $('#lampN').textContent = n; tick();
+  timerId = setInterval(() => {
+    n--; $('#lampN').textContent = n;
+    if (n <= 3) { lamp.className = 'lamp blink fast'; tick(); setTimeout(tick, 250); } else tick();
+    if (n <= 0) { cancelTimer(); shoot(); }
+  }, 1000);
+}
+
 let saving = Promise.resolve();
 
 /* ---------- winding ---------- */
@@ -591,6 +683,7 @@ wheel.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ' 
 function openSheet() {
   $('#films').innerHTML = FILMS.map(f => `<button class="film" data-f="${f.id}"><span class="box" style="background:${f.color}">${f.iso}</span><span><b>${f.name}</b><span>${f.note}</span></span>${roll && roll.film === f.id ? '<em>使用中</em>' : ''}</button>`).join('');
   $('#sizes').innerHTML = SIZES.map(n => `<button class="opt" data-n="${n}" aria-pressed="${S.size === n}">${n}枚</button>`).join('');
+  $('#halfs').innerHTML = [[false,'ふつう'],[true,'ハーフ(枚数2倍・2枚並び)']].map(([v, l]) => `<button class="opt" data-h="${v}" aria-pressed="${S.half === v}">${l}</button>`).join('');
   $('#winds').innerHTML = [[false,'自動'],[true,'手で巻く']].map(([v, l]) => `<button class="opt" data-w="${v}" aria-pressed="${S.wind === v}">${l}</button>`).join('');
   $('#devs').innerHTML = DEVS.map(([k, l]) => `<button class="opt" data-d="${k}" aria-pressed="${S.dev === k}">${l}</button>`).join('');
   $('#sheetNote').textContent = roll && roll.shot ? `いま入っているフィルム(${roll.shot}枚撮影済み)は、交換すると現像に出されます。` : '撮り終えて現像するまで、写真は見られません。';
@@ -599,6 +692,7 @@ function openSheet() {
 }
 $('#films').onclick = async e => { const b = e.target.closest('[data-f]'); if (!b) return; $('#sheet').hidden = true; await loadRoll(b.dataset.f); toast(`${filmById(b.dataset.f).name}を入れました`); };
 $('#sizes').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; S.size = +b.dataset.n; saveS(); openSheet(); };
+$('#halfs').onclick = e => { const b = e.target.closest('[data-h]'); if (!b) return; S.half = b.dataset.h === 'true'; saveS(); openSheet(); };
 $('#winds').onclick = e => { const b = e.target.closest('[data-w]'); if (!b) return; S.wind = b.dataset.w === 'true'; if (!S.wind) needWind = false; saveS(); openSheet(); renderTop(); };
 $('#devs').onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; S.dev = b.dataset.d; saveS(); openSheet(); };
 $('#sendNow').onclick = async () => { $('#sheet').hidden = true; await sendRoll(); };
@@ -610,17 +704,20 @@ $('#filmBtn').onclick = openSheet;
 function renderOpts() {
   $('#oDate').setAttribute('aria-pressed', S.date !== 'off'); $('#oDate').textContent = DATES.find(d => d[0] === S.date)[1];
   $('#oLeak').setAttribute('aria-pressed', S.leak); $('#oFlash').setAttribute('aria-pressed', S.flash); $('#oDust').setAttribute('aria-pressed', S.dust);
+  $('#oTimer').setAttribute('aria-pressed', S.timer); $('#oMulti').setAttribute('aria-pressed', S.multi); $('#oOri').hidden = !!(roll && roll.half);
   $('#oZoom').textContent = S.zoom + '×'; $('#oOri').textContent = S.land ? 'よこ' : 'たて';
 }
 $('#oDate').onclick = () => { const i = DATES.findIndex(d => d[0] === S.date); S.date = DATES[(i + 1) % DATES.length][0]; saveS(); renderOpts(); drawStampPrev(); };
 $('#oFlash').onclick = () => { S.flash = !S.flash; saveS(); renderOpts(); };
 $('#oDust').onclick = () => { S.dust = !S.dust; saveS(); renderOpts(); };
+$('#oTimer').onclick = () => { S.timer = !S.timer; if (!S.timer) cancelTimer(); saveS(); renderOpts(); };
+$('#oMulti').onclick = () => { S.multi = !S.multi; if (!S.multi) { multiFirst = null; drawGhost(); } saveS(); renderOpts(); toast(S.multi ? '2回シャッターを切ると、1枚に重なります' : '多重露光をやめました'); };
 $('#oLeak').onclick = () => { S.leak = !S.leak; saveS(); renderOpts(); };
 $('#oZoom').onclick = () => { S.zoom = S.zoom === 1 ? 2 : 1; saveS(); renderOpts(); };
 $('#oOri').onclick = () => { S.land = !S.land; saveS(); renderOpts(); fit(); };
 $('#flip').onclick = () => { S.face = S.face === 'user' ? 'environment' : 'user'; saveS(); startCam(); };
-$('#shutter').onclick = shoot;
-document.addEventListener('keydown', e => { if (curView === 'cam' && $('#sheet').hidden && (e.code === 'Space' || e.key === 'Enter') && e.target === document.body) { e.preventDefault(); shoot(); } });
+$('#shutter').onclick = onShutter;
+document.addEventListener('keydown', e => { if (curView === 'cam' && $('#sheet').hidden && (e.code === 'Space' || e.key === 'Enter') && e.target === document.body) { e.preventDefault(); onShutter(); } });
 
 /* ---------- album ---------- */
 let urls = [], vPhotos = [], vIdx = 0;
@@ -632,8 +729,9 @@ async function updateDot() {
 const rollReady = {};
 async function rollMaps() { for (const r of await all('rolls')) { rollFilm[r.id] = r.film; rollReady[r.id] = r.readyAt; } }
 function ageK(p) {
-  if (!S.age || !rollReady[p.roll]) return 0;
-  const days = Math.max(0, (Date.now() - rollReady[p.roll]) / 864e5);
+  const t = p.devAt || rollReady[p.roll];
+  if (!S.age || !t) return 0;
+  const days = Math.max(0, (Date.now() - t) / 864e5);
   return Math.min(1, Math.pow(days / 365, .7));
 }
 const ageCss = k => k > .005 ? `sepia(${(.45 * k).toFixed(3)}) saturate(${(1 - .35 * k).toFixed(3)}) contrast(${(1 - .12 * k).toFixed(3)}) brightness(${(1 + .05 * k).toFixed(3)})` : '';
@@ -736,13 +834,14 @@ function showTab(t) {
   if (t === 'book') drawBook(); else renderAlbum();
 }
 document.querySelector('.tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab); };
-async function stick(p) {
+async function stick(p, quiet) {
   const ps = await bookPages();
   if (ps.some(pg => pg.items.some(i => i.pid === p.id))) { toast('この写真はもう貼ってあります'); return; }
   let pg = ps[ps.length - 1];
   if (!pg || pg.items.length >= 4) { const d = new Date(p.takenAt); pg = {id:'p' + Date.now(), n:pg ? pg.n + 1 : 1, title:`${d.getFullYear()}年${d.getMonth() + 1}月`, items:[]}; }
   pg.items.push({pid:p.id, cap:'', rot:+(Math.random() * 8 - 4).toFixed(1), tape:Math.floor(Math.random() * TAPES.length)});
-  await put('book', pg); toast(`アルバム帳の${pg.n}ページ目に貼りました`);
+  await put('book', pg); if (!quiet) toast(`アルバム帳の${pg.n}ページ目に貼りました`);
+  return pg.n;
 }
 async function drawBook() {
   const old = bookUrls; bookUrls = [];
@@ -761,10 +860,12 @@ async function drawBook() {
     const title = (pg.title || '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
     html.push(`<div class="page"><div class="ptitle" data-title="${pg.id}">${title || 'タイトルを書く'}</div>${figs}<div class="pno">${pg.n}</div></div>`);
   }
-  box.innerHTML = ps.length ? `<div class="pages">${html.join('')}</div><p class="note" style="margin-top:10px">写真やタイトルをタップすると、メモを書けます。</p>` : '<p class="empty">アルバム帳はまだ空です。<br>写真を開いて「アルバム帳へ」を押すと、<br>ここに貼られていきます。</p>';
+  const tools = '<div class="btools"><button class="btn" id="impBtn">端末の写真を貼る</button></div>';
+  box.innerHTML = tools + (ps.length ? `<div class="pages">${html.join('')}</div><p class="note" style="margin-top:10px">写真やタイトルをタップすると、メモを書けます。</p>` : '<p class="empty">アルバム帳はまだ空です。<br>写真を開いて「アルバム帳へ」を押すと、<br>ここに貼られていきます。<br>上のボタンから、端末の写真も貼れます。</p>');
   setTimeout(() => old.forEach(u => URL.revokeObjectURL(u)), 2000);
 }
 $('#book').onclick = async e => {
+  if (e.target.closest('#impBtn')) { $('#impIn').click(); return; }
   const t = e.target.closest('[data-title]'), f = e.target.closest('[data-pg]');
   if (!t && !f) return;
   const pg = (await bookPages()).find(p => p.id === (t ? t.dataset.title : f.dataset.pg)); if (!pg) return;
@@ -786,9 +887,49 @@ $('#capDel').onclick = async () => {
   const b = $('#capDel'); if (!edit) return;
   if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '本当にはがす?'; b.classList.add('danger'); return; }
   b.classList.remove('danger');
-  edit.pg.items.splice(edit.k, 1);
+  const [rm] = edit.pg.items.splice(edit.k, 1);
+  if (rm && rm.pid.startsWith('imp')) await del('photos', rm.pid);
   if (edit.pg.items.length) await put('book', edit.pg); else await del('book', edit.pg.id);
   closeCap(); drawBook();
+};
+
+/* ---------- import from device ---------- */
+let impFiles = [];
+$('#impIn').onchange = () => {
+  impFiles = [...$('#impIn').files]; $('#impIn').value = '';
+  if (!impFiles.length) return;
+  $('#impNote').textContent = `${impFiles.length}枚の写真を、アルバム帳に貼ります。`;
+  $('#impFilms').innerHTML = `<button class="film" data-imp=""><span class="box" style="background:#4a443c">—</span><span><b>そのまま</b><span>色を変えずに貼ります</span></span></button>` + FILMS.map(f => `<button class="film" data-imp="${f.id}"><span class="box" style="background:${f.color}">${f.iso}</span><span><b>${f.name}</b><span>${f.note}</span></span></button>`).join('');
+  $('#impSheet').hidden = false;
+};
+$('#impClose').onclick = () => { $('#impSheet').hidden = true; impFiles = []; };
+$('#impSheet').onclick = e => { if (e.target.id === 'impSheet') $('#impClose').click(); };
+$('#impFilms').onclick = async e => {
+  const b = e.target.closest('[data-imp]'); if (!b) return;
+  $('#impSheet').hidden = true;
+  const film = b.dataset.imp, files = impFiles; impFiles = [];
+  let done = 0, last = 0;
+  for (const [i, f] of files.entries()) {
+    toast(`貼っています ${i + 1} / ${files.length}`);
+    try {
+      const im = await loadImg(f);
+      let W = im.naturalWidth, H = im.naturalHeight; const k = Math.min(1, 2400 / Math.max(W, H));
+      W = Math.round(W * k); H = Math.round(H * k);
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const x = c.getContext('2d'); x.drawImage(im, 0, 0, W, H);
+      if (film && CR) {
+        cap.width = W; cap.height = H;
+        CR.draw(c, {cr:[0, 0, 1, 1], mir:false, fl:0, tm:Math.random() * 500, p:filmById(film).p, lk:0, lp:[0, 0], gs:Math.max(1, H / 900)});
+        x.drawImage(cap, 0, 0);
+      }
+      const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', .9));
+      const ph = {id:'imp' + Date.now() + '-' + i, roll:'import', film:film || 'hidamari', idx:i + 1, blob, takenAt:f.lastModified || Date.now(), devAt:Date.now(), land:W > H};
+      await put('photos', ph);
+      last = await stick(ph, true); done++;
+    } catch (err) { console.error(err); }
+  }
+  toast(done ? `${done}枚をアルバム帳に貼りました(${last}ページ目まで)` : '写真を読みこめませんでした');
+  drawBook();
 };
 
 /* ---------- slide projector ---------- */
@@ -944,6 +1085,8 @@ setInterval(() => { updateDot(); if (curView === 'album') renderAlbum(); drawSta
   renderOpts(); fit(); $('#ageBtn').setAttribute('aria-pressed', S.age);
   if (!R) showMsg('この端末では使えません', 'WebGL に対応したブラウザで開いてください。', '閉じる', hideMsg);
   try { roll = (await all('rolls')).find(r => !r.sentAt) || null; } catch (e) { console.error(e); }
+  if (roll && roll.halfBlob) { try { const im = await loadImg(roll.halfBlob); halfFirst = document.createElement('canvas'); halfFirst.width = im.naturalWidth; halfFirst.height = im.naturalHeight; halfFirst.getContext('2d').drawImage(im, 0, 0); } catch (e) { console.error(e); } }
+  renderOpts(); fit();
   renderTop(); updateDot(); startCam();
 })();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
