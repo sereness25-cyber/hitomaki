@@ -10,6 +10,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ひとまき">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yomogi&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -86,7 +89,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .rhead b{font-size:16px}
 .rhead small{display:block;color:var(--muted);font-size:13px}
 .rhead .grow{flex:1}
-.rhead button{font-size:13px;font-weight:700;padding:8px 12px;border-radius:999px;background:#2a251e;min-height:36px}
+.rhead button{font-size:13px;font-weight:700;padding:8px 10px;border-radius:999px;background:#2a251e;min-height:36px;flex:none}
+.rhead small{white-space:nowrap}
 .strip{background:#0a0806;padding:16px 8px;border-radius:6px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background-image:repeating-linear-gradient(90deg,transparent 0 10px,#2b2620 10px 18px),repeating-linear-gradient(90deg,transparent 0 10px,#2b2620 10px 18px);background-size:100% 6px,100% 6px;background-position:0 4px,0 calc(100% - 4px);background-repeat:no-repeat}
 @media(min-width:620px){.strip{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .ph{position:relative;aspect-ratio:2/3;background:#1b1712;overflow:hidden;border-radius:2px}
@@ -119,7 +123,39 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .pips{display:flex;gap:4px}
 .pips i{width:8px;height:8px;border-radius:50%;background:#3b352d}
 .pips i.on{background:var(--amber)}
-.vfoot .btn{min-width:120px}
+.vfoot .btn{flex:1;max-width:150px;padding:12px 8px}
+.tabs{display:flex;gap:6px;margin-bottom:16px}
+.tabs .opt{min-height:40px;padding:6px 16px}
+.memo{background:#2a251e;border-radius:12px;padding:14px;margin-bottom:22px}
+.memo .mh{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.memo .mh b{font:400 22px/1.2 Yomogi,-apple-system,sans-serif;color:#ffd9a3;flex:1}
+.memo .mh button{font-size:13px;font-weight:700;padding:8px 12px;border-radius:999px;background:#3a332a;min-height:36px}
+.mrow{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.mrow button{flex:none;width:84px;aspect-ratio:2/3;border-radius:3px;overflow:hidden;background:#111;border:3px solid #f4f0e8}
+.mrow img{width:100%;height:100%;object-fit:cover;display:block}
+.pages{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:8px}
+.pages::-webkit-scrollbar{display:none}
+.page{flex:0 0 min(100%,520px);aspect-ratio:3/4.1;scroll-snap-align:center;position:relative;border-radius:3px;background:#1e1b18;background-image:radial-gradient(rgba(255,255,255,.04) 1px,transparent 1.4px),radial-gradient(rgba(0,0,0,.25) 1px,transparent 1.4px);background-size:7px 7px,11px 11px;box-shadow:inset 0 0 40px rgba(0,0,0,.6),0 6px 18px rgba(0,0,0,.5);overflow:hidden}
+.page::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5%;background:linear-gradient(90deg,rgba(0,0,0,.45),transparent)}
+.ptitle{position:absolute;left:8%;right:8%;top:3%;font:400 clamp(18px,5.5vw,28px)/1.2 Yomogi,sans-serif;color:#f1ebe0;text-align:left;padding:4px 0}
+.pno{position:absolute;bottom:2%;right:5%;font:400 14px Yomogi,sans-serif;color:#9d958a}
+.pic{position:absolute;margin:0;padding:0;background:none}
+.pic img{display:block;width:100%;border:clamp(4px,1.6vw,9px) solid #f6f2ea;box-shadow:0 4px 10px rgba(0,0,0,.55)}
+.pic::before{content:"";position:absolute;top:-4%;left:32%;width:36%;height:7%;max-height:22px;background:var(--tape);opacity:.85;transform:rotate(-3deg);box-shadow:0 1px 2px rgba(0,0,0,.25);z-index:1}
+.pic figcaption{font:400 clamp(13px,3.6vw,18px)/1.3 Yomogi,sans-serif;color:#f1ebe0;text-align:center;margin-top:4px;min-height:1.3em}
+.pic figcaption:empty::after{content:"メモを書く";color:#6f685f}
+.input{width:100%;font:16px/1.4 inherit;padding:12px;border-radius:10px;border:1px solid #4a433a;background:#14110d;color:var(--ink);margin-top:12px}
+.proj{position:fixed;inset:0;z-index:40;background:#050403;display:flex;flex-direction:column}
+.screen{flex:1;min-height:0;position:relative;display:grid;place-items:center;padding:6vmin;overflow:hidden}
+.screen img{max-width:100%;max-height:100%;object-fit:contain;filter:sepia(.12) contrast(1.06) brightness(1.04) saturate(1.05);border-radius:6px;box-shadow:0 0 60px rgba(255,220,160,.12);transition:opacity .18s,transform .35s}
+.screen img.out{opacity:0;transform:translateX(-6%)}
+.screen img.in{opacity:0;transform:translateX(6%);transition:none}
+.beam{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.55) 100%);animation:flick 2.6s steps(12) infinite}
+@keyframes flick{0%,100%{opacity:1}20%{opacity:.9}35%{opacity:1}60%{opacity:.93}80%{opacity:.98}}
+@media(prefers-reduced-motion:reduce){.beam{animation:none}}
+.pbar{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 14px)}
+.pbar .back{background:#1d1a16}
+.pbar span{color:var(--muted);font-size:14px;min-width:56px;text-align:center;font-variant-numeric:tabular-nums}
 .danger{background:#5a1f14!important;color:#ffd9cf!important}
 video{position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;top:0}
 </style>
@@ -161,7 +197,10 @@ video{position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;t
 
 <section id="album" class="view" hidden>
   <div class="ahead"><button class="back" id="albumBack">← カメラ</button><h1>アルバム</h1></div>
+  <div class="tabs"><button class="opt" data-tab="rolls" aria-pressed="true">フィルム</button><button class="opt" data-tab="book" aria-pressed="false">アルバム帳</button></div>
+  <div id="memory"></div>
   <div id="rolls"></div>
+  <div id="book" hidden></div>
 </section>
 
 <div class="sheet" id="sheet" hidden>
@@ -186,7 +225,20 @@ video{position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;t
   <div class="vbar"><button class="back" id="vClose">← 戻る</button><b id="vCount"></b></div>
   <div class="slides" id="slides"></div>
   <div class="prints" id="prints"></div>
-  <div class="vfoot"><button class="btn" id="vSave">保存</button><button class="btn ghost" id="vDel">削除</button></div>
+  <div class="vfoot"><button class="btn" id="vSave">保存</button><button class="btn ghost" id="vStick">アルバム帳へ</button><button class="btn ghost" id="vDel">削除</button></div>
+</div>
+
+<div class="sheet" id="capSheet" hidden>
+  <div class="panel" role="dialog" aria-label="メモを書く">
+    <h2 id="capHead">写真のメモ</h2>
+    <input class="input" id="capIn" maxlength="30" autocomplete="off">
+    <div class="row"><button class="btn" id="capOk">決める</button><button class="btn ghost" id="capTilt">かたむきを変える</button><button class="btn ghost" id="capDel">はがす</button><button class="btn ghost" id="capClose">閉じる</button></div>
+  </div>
+</div>
+
+<div class="proj" id="proj" hidden>
+  <div class="screen" id="screen"><img id="projImg" alt=""><div class="beam"></div></div>
+  <div class="pbar"><button class="back" id="pClose">← やめる</button><button class="opt" id="pPrev" aria-label="前へ">◀</button><span id="pCount"></span><button class="opt" id="pNext" aria-label="次へ">▶</button><button class="opt" id="pPause">止める</button></div>
 </div>
 
 <div class="toast" id="toast" hidden></div>
@@ -218,8 +270,13 @@ const saveS = () => { try { localStorage.setItem('hitomaki.s', JSON.stringify(S)
 let dbp;
 function db() {
   if (!dbp) dbp = new Promise((res, rej) => {
-    const r = indexedDB.open('hitomaki', 1);
-    r.onupgradeneeded = () => { const d = r.result; d.createObjectStore('rolls', {keyPath:'id'}); d.createObjectStore('photos', {keyPath:'id'}).createIndex('roll', 'roll'); };
+    const r = indexedDB.open('hitomaki', 2);
+    r.onupgradeneeded = () => {
+      const d = r.result, has = n => d.objectStoreNames.contains(n);
+      if (!has('rolls')) d.createObjectStore('rolls', {keyPath:'id'});
+      if (!has('photos')) d.createObjectStore('photos', {keyPath:'id'}).createIndex('roll', 'roll');
+      if (!has('book')) d.createObjectStore('book', {keyPath:'id'});
+    };
     r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
   });
   return dbp;
@@ -235,6 +292,7 @@ async function tx(store, mode, fn) {
 const put = (st, v) => tx(st, 'readwrite', s => s.put(v));
 const del = (st, k) => tx(st, 'readwrite', s => s.delete(k));
 const all = st => tx(st, 'readonly', s => s.getAll());
+const get = (st, k) => tx(st, 'readonly', s => s.get(k));
 const byRoll = id => tx('photos', 'readonly', s => s.index('roll').getAll(id));
 
 /* ---------- film renderer (WebGL) ---------- */
@@ -557,8 +615,8 @@ async function drawAlbum() {
   const old = urls; urls = [];
   const rs = (await all('rolls')).filter(r => r.sentAt).sort((a, b) => b.sentAt - a.sentAt);
   const box = $('#rolls');
-  if (!rs.length) { old.forEach(u => URL.revokeObjectURL(u)); box.innerHTML = '<p class="empty">まだ現像したフィルムはありません。<br>1本撮り終えるか、フィルムの画面から<br>「現像に出す」とここに並びます。</p>'; return; }
-  const parts = [];
+  if (!rs.length) { old.forEach(u => URL.revokeObjectURL(u)); $('#memory').innerHTML = ''; box.innerHTML = '<p class="empty">まだ現像したフィルムはありません。<br>1本撮り終えるか、フィルムの画面から<br>「現像に出す」とここに並びます。</p>'; return; }
+  const parts = [], today = new Date(), mem = {};
   for (const r of rs) {
     rollFilm[r.id] = r.film;
     const f = filmById(r.film), d = new Date(r.createdAt), when = `${d.getMonth()+1}月${d.getDate()}日`;
@@ -567,17 +625,30 @@ async function drawAlbum() {
       continue;
     }
     const ps = (await byRoll(r.id)).sort((a, b) => a.idx - b.idx);
+    for (const p of ps) {
+      const d = new Date(p.takenAt), ago = (today.getFullYear() - d.getFullYear()) * 12 + today.getMonth() - d.getMonth();
+      if (ago > 0 && d.getDate() === today.getDate()) (mem[ago] = mem[ago] || []).push(p);
+    }
     const th = ps.map((p, i) => { const u = URL.createObjectURL(p.blob); urls.push(u); return `<button class="ph${p.land ? ' l' : ''}" data-r="${r.id}" data-i="${i}"><img src="${u}" alt="${i + 1}枚目" loading="lazy"><small>${p.idx}</small></button>`; }).join('');
-    parts.push(`<div class="roll"><div class="rhead"><span class="box" style="background:${f.color}">${f.iso}</span><span class="grow"><b>${f.name}</b><small>${when}から・${ps.length}枚</small></span><button data-all="${r.id}">全部保存</button><button data-del="${r.id}">削除</button></div><div class="strip">${th}</div></div>`);
+    parts.push(`<div class="roll"><div class="rhead"><span class="box" style="background:${f.color}">${f.iso}</span><span class="grow"><b>${f.name}</b><small>${when}から・${ps.length}枚</small></span><button data-proj="${r.id}">映写</button><button data-all="${r.id}">全部保存</button><button data-del="${r.id}">削除</button></div><div class="strip">${th}</div></div>`);
     if (!r.seen) { r.seen = true; put('rolls', r); }
   }
   box.innerHTML = parts.join('');
+  const agos = Object.keys(mem).map(Number).sort((a, b) => b - a);
+  memPhotos = agos.length ? mem[agos[0]].sort((a, b) => a.takenAt - b.takenAt) : [];
+  if (memPhotos.length) {
+    const ago = agos[0], label = ago % 12 === 0 ? `${ago / 12}年前の今日` : ago > 12 ? `${Math.floor(ago / 12)}年${ago % 12}か月前の今日` : `${ago}か月前の今日`;
+    const th = memPhotos.slice(0, 12).map((p, i) => { const u = URL.createObjectURL(p.blob); urls.push(u); return `<button data-m="${i}"><img src="${u}" alt=""></button>`; }).join('');
+    $('#memory').innerHTML = `<div class="memo"><div class="mh"><b>${label}</b><button data-mproj="1">映写する</button></div><div class="mrow">${th}</div></div>`;
+  } else $('#memory').innerHTML = '';
   setTimeout(() => old.forEach(u => URL.revokeObjectURL(u)), 2000);
   updateDot();
 }
 $('#rolls').onclick = async e => {
   const ph = e.target.closest('[data-r]');
   if (ph) { vPhotos = (await byRoll(ph.dataset.r)).sort((a, b) => a.idx - b.idx); openViewer(+ph.dataset.i); return; }
+  const pj = e.target.closest('[data-proj]');
+  if (pj) { project((await byRoll(pj.dataset.proj)).sort((x, y) => x.idx - y.idx)); return; }
   const a = e.target.closest('[data-all]');
   if (a) { const ps = (await byRoll(a.dataset.all)).sort((x, y) => x.idx - y.idx); saveFiles(ps); return; }
   const d = e.target.closest('[data-del]');
@@ -588,9 +659,124 @@ $('#rolls').onclick = async e => {
     await del('rolls', d.dataset.del); renderAlbum();
   }
 };
+let memPhotos = [];
+$('#memory').onclick = e => {
+  const b = e.target.closest('[data-m]'); if (b) { vPhotos = memPhotos.slice(); openViewer(+b.dataset.m); return; }
+  if (e.target.closest('[data-mproj]')) project(memPhotos);
+};
+
+/* ---------- album book ---------- */
+let albumTab = 'rolls', bookUrls = [], edit = null;
+const TAPES = ['#d9b36c', '#9cc4b8', '#e2a3a0', '#c7c0e0'];
+const SLOTS = {1:[[15,20,70]], 2:[[7,15,52],[41,50,52]], 3:[[6,14,46],[50,30,44],[12,56,44]], 4:[[5,14,43],[52,17,43],[6,55,43],[51,57,43]]};
+const bookPages = async () => (await all('book')).sort((a, b) => a.n - b.n);
+function showTab(t) {
+  albumTab = t;
+  document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === t));
+  $('#rolls').hidden = $('#memory').hidden = t !== 'rolls'; $('#book').hidden = t !== 'book';
+  if (t === 'book') drawBook(); else renderAlbum();
+}
+document.querySelector('.tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab); };
+async function stick(p) {
+  const ps = await bookPages();
+  if (ps.some(pg => pg.items.some(i => i.pid === p.id))) { toast('この写真はもう貼ってあります'); return; }
+  let pg = ps[ps.length - 1];
+  if (!pg || pg.items.length >= 4) { const d = new Date(p.takenAt); pg = {id:'p' + Date.now(), n:pg ? pg.n + 1 : 1, title:`${d.getFullYear()}年${d.getMonth() + 1}月`, items:[]}; }
+  pg.items.push({pid:p.id, cap:'', rot:+(Math.random() * 8 - 4).toFixed(1), tape:Math.floor(Math.random() * TAPES.length)});
+  await put('book', pg); toast(`アルバム帳の${pg.n}ページ目に貼りました`);
+}
+async function drawBook() {
+  const old = bookUrls; bookUrls = [];
+  const ps = await bookPages(), box = $('#book'), html = [];
+  for (const pg of ps) {
+    const items = [];
+    for (const it of pg.items) { const ph = await get('photos', it.pid); if (ph) items.push([it, ph]); }
+    const slots = SLOTS[Math.max(1, items.length)] || SLOTS[4];
+    const figs = items.map(([it, ph], k) => {
+      const u = URL.createObjectURL(ph.blob); bookUrls.push(u);
+      const [x, y, w] = slots[k], ww = ph.land ? w : w * .72, xx = ph.land ? x : x + (w - ww) / 2;
+      const cap = it.cap.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+      return `<figure class="pic" data-pg="${pg.id}" data-k="${pg.items.indexOf(it)}" style="left:${xx}%;top:${y}%;width:${ww}%;transform:rotate(${it.rot}deg);--tape:${TAPES[it.tape % TAPES.length]}"><img src="${u}" alt=""><figcaption>${cap}</figcaption></figure>`;
+    }).join('');
+    const title = (pg.title || '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+    html.push(`<div class="page"><div class="ptitle" data-title="${pg.id}">${title || 'タイトルを書く'}</div>${figs}<div class="pno">${pg.n}</div></div>`);
+  }
+  box.innerHTML = ps.length ? `<div class="pages">${html.join('')}</div><p class="note" style="margin-top:10px">写真やタイトルをタップすると、メモを書けます。</p>` : '<p class="empty">アルバム帳はまだ空です。<br>写真を開いて「アルバム帳へ」を押すと、<br>ここに貼られていきます。</p>';
+  setTimeout(() => old.forEach(u => URL.revokeObjectURL(u)), 2000);
+}
+$('#book').onclick = async e => {
+  const t = e.target.closest('[data-title]'), f = e.target.closest('[data-pg]');
+  if (!t && !f) return;
+  const pg = (await bookPages()).find(p => p.id === (t ? t.dataset.title : f.dataset.pg)); if (!pg) return;
+  edit = t ? {pg, title:true} : {pg, k:+f.dataset.k};
+  $('#capHead').textContent = t ? 'ページのタイトル' : '写真のメモ';
+  $('#capIn').value = t ? pg.title || '' : pg.items[edit.k].cap;
+  $('#capIn').placeholder = t ? '例:2026年 夏休み' : '例:はじめての海';
+  $('#capTilt').hidden = $('#capDel').hidden = !!t;
+  $('#capDel').textContent = 'はがす'; $('#capDel').dataset.sure = '';
+  $('#capSheet').hidden = false;
+};
+const closeCap = () => { $('#capSheet').hidden = true; edit = null; };
+$('#capClose').onclick = closeCap;
+$('#capSheet').onclick = e => { if (e.target.id === 'capSheet') closeCap(); };
+$('#capOk').onclick = async () => { if (!edit) return; const v = $('#capIn').value.trim(); if (edit.title) edit.pg.title = v; else edit.pg.items[edit.k].cap = v; await put('book', edit.pg); closeCap(); drawBook(); };
+$('#capIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('#capOk').click(); });
+$('#capTilt').onclick = async () => { if (!edit) return; const it = edit.pg.items[edit.k]; it.rot = +(Math.random() * 10 - 5).toFixed(1); it.tape = (it.tape + 1) % TAPES.length; await put('book', edit.pg); drawBook(); };
+$('#capDel').onclick = async () => {
+  const b = $('#capDel'); if (!edit) return;
+  if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '本当にはがす?'; b.classList.add('danger'); return; }
+  b.classList.remove('danger');
+  edit.pg.items.splice(edit.k, 1);
+  if (edit.pg.items.length) await put('book', edit.pg); else await del('book', edit.pg.id);
+  closeCap(); drawBook();
+};
+
+/* ---------- slide projector ---------- */
+let pList = [], pIdx = 0, pTimer = null, pPaused = false, pUrl = null, hum = null;
+function humStart() {
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const sr = AC.sampleRate, b = AC.createBuffer(1, sr * 2, sr), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (.7 + .3 * Math.sin(i / sr * 2 * Math.PI * 50));
+    const s = AC.createBufferSource(); s.buffer = b; s.loop = true;
+    const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 260;
+    const g = AC.createGain(); g.gain.value = .06;
+    s.connect(f); f.connect(g); g.connect(AC.destination); s.start(); hum = s;
+  } catch (e) {}
+}
+function humStop() { try { hum && hum.stop(); } catch (e) {} hum = null; }
+function showSlide(i, sound) {
+  pIdx = (i + pList.length) % pList.length;
+  const img = $('#projImg'); if (sound) { clunk(); setTimeout(tick, 120); }
+  img.classList.add('out');
+  setTimeout(() => {
+    if (pUrl) URL.revokeObjectURL(pUrl);
+    pUrl = URL.createObjectURL(pList[pIdx].blob);
+    img.classList.remove('out'); img.classList.add('in'); img.src = pUrl;
+    void img.offsetWidth; img.classList.remove('in');
+    $('#pCount').textContent = `${pIdx + 1} / ${pList.length}`;
+  }, sound ? 200 : 0);
+}
+function pSchedule() { clearTimeout(pTimer); if (!pPaused) pTimer = setTimeout(() => { showSlide(pIdx + 1, true); pSchedule(); }, 4500); }
+function project(list) {
+  if (!list.length) return;
+  pList = list; pPaused = false; $('#pPause').textContent = '止める';
+  $('#proj').hidden = false; humStart(); showSlide(0, true); pSchedule();
+}
+function closeProj() { clearTimeout(pTimer); humStop(); $('#proj').hidden = true; if (pUrl) URL.revokeObjectURL(pUrl); pUrl = null; $('#projImg').removeAttribute('src'); }
+$('#pClose').onclick = closeProj;
+$('#pNext').onclick = () => { showSlide(pIdx + 1, true); pSchedule(); };
+$('#pPrev').onclick = () => { showSlide(pIdx - 1, true); pSchedule(); };
+$('#pPause').onclick = () => { pPaused = !pPaused; $('#pPause').textContent = pPaused ? '再生' : '止める'; pSchedule(); };
+$('#screen').onclick = () => $('#pPause').click();
+document.addEventListener('keydown', e => {
+  if ($('#proj').hidden) return;
+  if (e.key === 'Escape') closeProj(); if (e.key === 'ArrowRight') $('#pNext').click(); if (e.key === 'ArrowLeft') $('#pPrev').click();
+});
+
 function showView(v) {
   curView = v; $('#cam').hidden = v !== 'cam'; $('#album').hidden = v !== 'album';
-  if (v === 'album') { stopCam(); renderAlbum(); } else { startCam(); fit(); }
+  if (v === 'album') { stopCam(); showTab(albumTab); } else { startCam(); fit(); }
 }
 $('#albumBtn').onclick = () => showView('album');
 $('#albumBack').onclick = () => showView('cam');
@@ -669,6 +855,7 @@ $('#slides').addEventListener('scroll', () => { const s = $('#slides'), i = Math
 const closeViewer = () => { $('#viewer').hidden = true; Object.values(pUrls).forEach(u => URL.revokeObjectURL(u)); pUrls = {}; vUrls.forEach(u => URL.revokeObjectURL(u)); vUrls = []; $('#slides').innerHTML = ''; };
 $('#vClose').onclick = closeViewer;
 $('#vSave').onclick = () => saveFiles([vPhotos[vIdx]]);
+$('#vStick').onclick = async () => { await stick(vPhotos[vIdx]); if (albumTab === 'book') drawBook(); };
 $('#vDel').onclick = async () => {
   const b = $('#vDel');
   if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '本当に削除?'; b.classList.add('danger'); return; }
