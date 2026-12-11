@@ -51,10 +51,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .btn{justify-self:center;background:var(--amber);color:#1b1208;font-weight:800;border-radius:999px;padding:12px 24px;min-height:44px}
 .btn.ghost{background:#2c271f;color:var(--ink)}
 .opts{display:flex;gap:6px;padding:12px 2px 10px;overflow-x:auto;scrollbar-width:none}
-.opts>.opt:first-child,.prints>.opt:first-child{margin-left:auto}
-.opts>.opt:last-child,.prints>.opt:last-child{margin-right:auto}
+.prints>.opt:first-child{margin-left:auto}
+.prints>.opt:last-child{margin-right:auto}
+.opts{justify-content:center}
 .opts::-webkit-scrollbar{display:none}
-.opts .opt{flex:none;padding:6px 12px;font-size:13px}
+.opts .opt{flex:none;padding:6px 13px;font-size:14px}
 .opt{min-height:36px;padding:6px 14px;border-radius:999px;background:#2a251e;font-size:14px;font-weight:700;color:#cfc6b9;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
 .opt[aria-pressed=true]{color:#1b1208;background:var(--amber)}
 .ctrl{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
@@ -121,7 +122,6 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .card .stk{grid-area:1/1;align-self:start;justify-self:end;margin:6% 5% 0 0;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:rotate(6deg) translateZ(1px);background:#ffe45c;color:#3a2a00;font:700 13px/1.35 Yomogi,-apple-system,sans-serif;padding:7px 10px;border-radius:3px;max-width:52%;box-shadow:0 2px 6px rgba(0,0,0,.45);cursor:pointer;transition:transform .35s,opacity .35s}
 .card .stk.peel{opacity:0;transform:rotate(30deg) translate(30px,-40px)}
 .ph .tip{position:absolute;right:3px;top:3px;background:#ffe45c;color:#3a2a00;font-size:10px;font-weight:800;font-style:normal;padding:1px 5px;border-radius:2px;transform:rotate(5deg);box-shadow:0 1px 3px rgba(0,0,0,.5)}
-.idxbtn{display:block;margin:8px auto 0;font-size:13px;font-weight:700;padding:8px 14px;border-radius:999px;background:#2a251e;color:#cfc6b9;min-height:36px}
 .idxv{position:fixed;inset:0;z-index:26;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px}
 .idxv img{max-width:100%;max-height:calc(100svh - 110px);object-fit:contain}
 .idxv .row{display:flex;gap:10px}
@@ -140,8 +140,24 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .pips i{width:8px;height:8px;border-radius:50%;background:#3b352d}
 .pips i.on{background:var(--amber)}
 .vfoot .btn{flex:1;max-width:150px;padding:12px 6px;white-space:nowrap;font-size:15px}
-.tabs{display:flex;gap:6px;margin-bottom:16px}
-.tabs .opt{min-height:40px;padding:6px 13px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:16px;background:#0f0d0a;padding:4px;border-radius:999px;box-shadow:inset 0 1px 3px #000}
+.tabs .opt{min-height:40px;padding:6px 4px;background:transparent;box-shadow:none}
+.tabs .opt[aria-pressed=true]{background:var(--amber)}
+.ahead .grow{flex:1}
+.ahead .opt{flex:none}
+.vfoot .vb{flex:1;max-width:120px;min-height:50px;border-radius:14px;background:#1d1a16;font-size:14px;font-weight:700;padding:6px 4px;white-space:nowrap;color:var(--ink)}
+.vfoot .vb[aria-pressed=true]{background:#4a3a22;color:#ffd9a3}
+.vfoot .vb.main{background:var(--amber);color:#1b1208}
+.vbar .opt{background:#1d1a16}
+.acts{display:grid;gap:8px;margin-top:14px}
+.acts button{background:#2a251e;border-radius:12px;padding:14px 16px;text-align:left;font-weight:700;min-height:50px}
+.acts button small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+.acts button.warn{color:#ff9a80}
+.fxsum{position:absolute;left:12px;top:12px;z-index:3;display:flex;gap:4px;flex-wrap:wrap;max-width:70%;pointer-events:none}
+.fxsum span{background:rgba(0,0,0,.55);color:#ffd9a3;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px}
+#book.arrange .pic{touch-action:none;cursor:move;outline:2px dashed rgba(255,159,46,.9);outline-offset:4px}
+#book.arrange .pic.drag{outline-style:solid}
+#book.arrange .pic.drag img{box-shadow:6px 14px 22px rgba(0,0,0,.6)}
 .memo{background:#2a251e;border-radius:12px;padding:14px;margin-bottom:22px}
 .tabs .grow{flex:1}
 #ghost{opacity:.42;pointer-events:none}
@@ -151,7 +167,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .lamp.blink i{animation:lampb .5s steps(1) infinite}
 .lamp.fast i{animation-duration:.2s}
 @keyframes lampb{50%{opacity:.15}}
-.mtag{position:absolute;left:12px;top:12px;z-index:3;background:rgba(0,0,0,.55);color:var(--amber);font-size:13px;font-weight:800;padding:5px 10px;border-radius:999px}
+.mtag{position:absolute;left:12px;top:42px;z-index:3;background:rgba(0,0,0,.55);color:var(--amber);font-size:13px;font-weight:800;padding:5px 10px;border-radius:999px}
 .btools{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
 .envwrap{padding:120px 0 6px;display:grid;justify-items:center}
 .env{position:relative;width:min(100%,340px);aspect-ratio:1.55;perspective:900px;cursor:pointer}
@@ -237,22 +253,17 @@ video{position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;t
       <canvas id="stampPrev"></canvas>
       <div class="lamp" id="lamp" hidden><i></i><span id="lampN">10</span></div>
       <div class="mtag" id="mtag" hidden>多重露光・あと1回</div>
+      <div class="fxsum" id="fxsum"></div>
       <div class="flash" id="flash"></div>
       <div class="msg" id="msg" hidden><b id="msgT"></b><p id="msgP"></p><button class="btn" id="msgB"></button></div>
     </div>
   </div>
   <div class="opts">
-    <button class="opt" id="oDate" aria-pressed="true">日付</button>
     <button class="opt" id="oFlash" aria-pressed="false">フラッシュ</button>
-    <button class="opt" id="oLeak" aria-pressed="false">光もれ</button>
-    <button class="opt" id="oDust" aria-pressed="false">ほこり</button>
     <button class="opt" id="oTimer" aria-pressed="false">タイマー</button>
-    <button class="opt" id="oMulti" aria-pressed="false">多重露光</button>
-    <button class="opt" id="oBurst" aria-pressed="false">4連写</button>
-    <button class="opt" id="oLens">ふつうレンズ</button>
-    <button class="opt" id="oOops" aria-pressed="false">うっかり</button>
-    <button class="opt" id="oZoom">1×</button>
-    <button class="opt" id="oOri">たて</button>
+    <button class="opt" id="oZoom" aria-label="ズーム">1×</button>
+    <button class="opt" id="oOri" aria-label="写真の向き">たて</button>
+    <button class="opt" id="oFx" aria-pressed="false">効果</button>
   </div>
   <div class="windbox" id="windbox" hidden><span>巻き上げて</span><div class="wheel" id="wheel" role="button" tabindex="0" aria-label="フィルムを巻き上げる"></div><div class="pips" id="pips"><i></i><i></i><i></i><i></i></div></div>
   <div class="ctrl">
@@ -263,8 +274,8 @@ video{position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;t
 </main>
 
 <section id="album" class="view" hidden>
-  <div class="ahead"><button class="back" id="albumBack">← カメラ</button><h1>アルバム</h1></div>
-  <div class="tabs"><button class="opt" data-tab="rolls" aria-pressed="true">フィルム</button><button class="opt" data-tab="book" aria-pressed="false">アルバム帳</button><button class="opt" data-tab="board" aria-pressed="false">ボード</button><span class="grow"></span><button class="opt" id="ageBtn" aria-pressed="true">色あせ</button></div>
+  <div class="ahead"><button class="back" id="albumBack">← カメラ</button><h1>アルバム</h1><span class="grow"></span><button class="opt" id="ageBtn" aria-pressed="true">色あせ</button></div>
+  <div class="tabs"><button class="opt" data-tab="rolls" aria-pressed="true">フィルム</button><button class="opt" data-tab="book" aria-pressed="false">アルバム帳</button><button class="opt" data-tab="board" aria-pressed="false">ボード</button></div>
   <div id="memory"></div>
   <div id="rolls"></div>
   <div id="book" hidden></div>
@@ -292,10 +303,10 @@ video{position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;t
 </div>
 
 <div class="viewer" id="viewer" hidden>
-  <div class="vbar"><button class="back" id="vClose">← 戻る</button><b id="vCount"></b><span style="display:flex;gap:6px"><button class="opt" id="vFlip" aria-pressed="false">裏返す</button><button class="opt" id="vFuture" aria-pressed="false">1年後を見る</button></span></div>
+  <div class="vbar"><button class="back" id="vClose">← 戻る</button><b id="vCount"></b><button class="opt" id="vDel">削除</button></div>
   <div class="slides" id="slides"></div>
   <div class="prints" id="prints"></div>
-  <div class="vfoot"><button class="btn" id="vSave">保存</button><button class="btn ghost" id="vStick">貼る</button><button class="btn ghost" id="vDel">削除</button></div>
+  <div class="vfoot"><button class="vb" id="vFlip" aria-pressed="false">裏返す</button><button class="vb" id="vFuture" aria-pressed="false">1年後</button><button class="vb" id="vStick">貼る</button><button class="vb main" id="vSave">保存</button></div>
 </div>
 
 <div class="sheet" id="capSheet" hidden>
@@ -322,6 +333,26 @@ video{position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;t
 </div>
 
 <div class="idxv" id="idxv" hidden><img id="idxImg" alt="インデックスプリント"><div class="row"><button class="btn" id="idxSave">保存</button><button class="btn ghost" id="idxClose">閉じる</button></div></div>
+
+<div class="sheet" id="fxSheet" hidden>
+  <div class="panel" role="dialog" aria-label="効果">
+    <h2>効果</h2>
+    <p class="note">ここで選んだものが、これから撮る写真にかかります。</p>
+    <h3>日付</h3><div class="chips" id="fxDate"></div>
+    <h3>写りかた</h3><div class="chips" id="fxLook"></div>
+    <h3>レンズ</h3><div class="chips" id="fxLens"></div>
+    <h3>撮りかた</h3><div class="chips" id="fxMode"></div>
+    <div class="row"><button class="btn ghost" id="fxOff">ぜんぶ外す</button><button class="btn" id="fxClose">閉じる</button></div>
+  </div>
+</div>
+
+<div class="sheet" id="actSheet" hidden>
+  <div class="panel" role="dialog" aria-labelledby="actHead">
+    <h2 id="actHead"></h2>
+    <div class="acts" id="acts"></div>
+    <div class="row"><button class="btn ghost" id="actClose">閉じる</button></div>
+  </div>
+</div>
 
 <div class="sheet" id="stickSheet" hidden>
   <div class="panel" role="dialog" aria-label="どこに貼る?">
@@ -849,27 +880,50 @@ $('#sheet').onclick = e => { if (e.target.id === 'sheet') $('#sheet').hidden = t
 $('#filmBtn').onclick = openSheet;
 
 /* ---------- options ---------- */
+const MODES = [['one','1枚ずつ'],['multi','多重露光'],['burst','4連写']];
+const LOOKS = [['leak','光もれ'],['dust','ほこり'],['oops','うっかり(指)']];
+const fxList = () => [...LOOKS.filter(([k]) => S[k]).map(l => l[1].replace(/\(.*\)/, '')), ...(S.lens !== 'none' ? [LENSES.find(l => l[0] === S.lens)[1].replace('レンズ', '')] : []), ...(S.multi ? ['多重露光'] : S.burst ? ['4連写'] : [])];
 function renderOpts() {
-  $('#oDate').setAttribute('aria-pressed', S.date !== 'off'); $('#oDate').textContent = DATES.find(d => d[0] === S.date)[1];
-  $('#oLeak').setAttribute('aria-pressed', S.leak); $('#oFlash').setAttribute('aria-pressed', S.flash); $('#oDust').setAttribute('aria-pressed', S.dust);
-  $('#oTimer').setAttribute('aria-pressed', S.timer); $('#oMulti').setAttribute('aria-pressed', S.multi); $('#oBurst').setAttribute('aria-pressed', S.burst); $('#oOops').setAttribute('aria-pressed', S.oops);
-  $('#oLens').setAttribute('aria-pressed', S.lens !== 'none'); $('#oLens').textContent = (LENSES.find(l => l[0] === S.lens) || LENSES[0])[1]; $('#oOri').hidden = !!(roll && roll.half);
+  $('#oFlash').setAttribute('aria-pressed', S.flash); $('#oTimer').setAttribute('aria-pressed', S.timer);
+  $('#oOri').hidden = !!(roll && roll.half);
   $('#oZoom').textContent = S.zoom + '×'; $('#oOri').textContent = S.pano ? 'パノラマ' : S.land ? 'よこ' : 'たて';
+  const fx = fxList();
+  $('#oFx').setAttribute('aria-pressed', fx.length > 0); $('#oFx').textContent = fx.length ? `効果 ${fx.length}` : '効果';
+  $('#fxsum').innerHTML = fx.map(t => `<span>${t}</span>`).join('');
+  if (!$('#fxSheet').hidden) renderFx();
 }
-$('#oDate').onclick = () => { const i = DATES.findIndex(d => d[0] === S.date); S.date = DATES[(i + 1) % DATES.length][0]; saveS(); renderOpts(); drawStampPrev(); };
+function renderFx() {
+  const chip = (attr, k, l, on) => `<button class="opt" data-${attr}="${k}" aria-pressed="${on}">${l}</button>`;
+  $('#fxDate').innerHTML = DATES.map(([k, l]) => chip('date', k, l, S.date === k)).join('');
+  $('#fxLook').innerHTML = LOOKS.map(([k, l]) => chip('look', k, l, !!S[k])).join('');
+  $('#fxLens').innerHTML = LENSES.map(([k, l]) => chip('lens', k, l.replace('レンズ', ''), S.lens === k)).join('');
+  const mode = S.multi ? 'multi' : S.burst ? 'burst' : 'one';
+  $('#fxMode').innerHTML = MODES.map(([k, l]) => chip('mode', k, l, mode === k)).join('');
+}
+$('#oFx').onclick = () => { renderFx(); $('#fxSheet').hidden = false; };
+$('#fxClose').onclick = () => { $('#fxSheet').hidden = true; };
+$('#fxSheet').onclick = e => {
+  if (e.target.id === 'fxSheet') { $('#fxSheet').hidden = true; return; }
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.date) { S.date = d.date; drawStampPrev(); }
+  else if (d.look) { S[d.look] = !S[d.look]; if (d.look === 'oops' && S.oops) toast('ときどき指が写りこみます(わざと)'); }
+  else if (d.lens) S.lens = d.lens;
+  else if (d.mode) {
+    S.multi = d.mode === 'multi'; S.burst = d.mode === 'burst';
+    if (!S.multi) { multiFirst = null; drawGhost(); }
+    toast({one:'1回で1枚撮ります', multi:'2回シャッターを切ると、1枚に重なります', burst:'1回のシャッターで、4コマが1枚に並びます'}[d.mode]);
+  } else if (b.id === 'fxOff') { S.leak = S.dust = S.oops = S.multi = S.burst = false; S.lens = 'none'; multiFirst = null; drawGhost(); }
+  else return;
+  saveS(); renderOpts(); renderFx();
+};
 $('#oFlash').onclick = () => { S.flash = !S.flash; saveS(); renderOpts(); if (S.flash) chargeFlash(); else stopCharge(); };
-$('#oBurst').onclick = () => { S.burst = !S.burst; if (S.burst && S.multi) { S.multi = false; multiFirst = null; drawGhost(); } saveS(); renderOpts(); toast(S.burst ? '1回のシャッターで、4コマが1枚に並びます' : '4連写をやめました'); };
-$('#oLens').onclick = () => { const i = LENSES.findIndex(l => l[0] === S.lens); S.lens = LENSES[(i + 1) % LENSES.length][0]; saveS(); renderOpts(); toast({none:'ふつうのレンズにもどしました',soft:'ふんわりにじむソフトレンズ',star:'光がキラッと十字に光ります'}[S.lens]); };
-$('#oOops').onclick = () => { S.oops = !S.oops; saveS(); renderOpts(); toast(S.oops ? 'ときどき指が写りこみます(わざと)' : 'うっかりをやめました'); };
-$('#oDust').onclick = () => { S.dust = !S.dust; saveS(); renderOpts(); };
-$('#oTimer').onclick = () => { S.timer = !S.timer; if (!S.timer) cancelTimer(); saveS(); renderOpts(); };
-$('#oMulti').onclick = () => { S.multi = !S.multi; if (S.multi) S.burst = false; if (!S.multi) { multiFirst = null; drawGhost(); } saveS(); renderOpts(); toast(S.multi ? '2回シャッターを切ると、1枚に重なります' : '多重露光をやめました'); };
-$('#oLeak').onclick = () => { S.leak = !S.leak; saveS(); renderOpts(); };
+$('#oTimer').onclick = () => { S.timer = !S.timer; if (!S.timer) cancelTimer(); saveS(); renderOpts(); toast(S.timer ? 'シャッターの10秒後に撮ります' : 'タイマーを止めました'); };
 $('#oZoom').onclick = () => { S.zoom = S.zoom === 1 ? 2 : 1; saveS(); renderOpts(); };
 $('#oOri').onclick = () => { if (S.pano) { S.pano = false; S.land = false; } else if (S.land) S.pano = true; else S.land = true; saveS(); renderOpts(); fit(); };
 $('#flip').onclick = () => { S.face = S.face === 'user' ? 'environment' : 'user'; saveS(); startCam(); };
 $('#shutter').onclick = onShutter;
-document.addEventListener('keydown', e => { if (curView === 'cam' && $('#sheet').hidden && (e.code === 'Space' || e.key === 'Enter') && e.target === document.body) { e.preventDefault(); onShutter(); } });
+document.addEventListener('keydown', e => { if (curView === 'cam' && $('#sheet').hidden && $('#fxSheet').hidden && (e.code === 'Space' || e.key === 'Enter') && e.target === document.body) { e.preventDefault(); onShutter(); } });
 
 /* ---------- album ---------- */
 let urls = [], vPhotos = [], vIdx = 0;
@@ -957,7 +1011,7 @@ async function drawAlbum() {
       continue;
     }
     const th = ps.map((p, i) => { const u = URL.createObjectURL(p.blob); urls.push(u); return `<button class="ph${p.land ? ' l' : ''}" data-r="${r.id}" data-i="${i}"><img src="${u}" alt="${i + 1}枚目" loading="lazy"${ageStyle(ageK(p))}><small>${p.idx}</small>${p.tip && TIPS[p.tip] ? `<i class="tip">${TIPS[p.tip][0]}</i>` : ''}</button>`; }).join('');
-    parts.push(`<div class="roll"><div class="rhead"><span class="box" style="background:${f.color}">${f.iso}</span><span class="grow"><b>${f.name}</b><small>${when}から・${ps.length}枚</small></span><button data-proj="${r.id}">映写</button><button data-all="${r.id}">全部保存</button><button data-del="${r.id}">削除</button></div><div class="strip">${th}</div><button class="idxbtn" data-idx="${r.id}">インデックスプリントを見る</button></div>`);
+    parts.push(`<div class="roll"><div class="rhead"><span class="box" style="background:${f.color}">${f.iso}</span><span class="grow"><b>${f.name}</b><small>${when}から・${ps.length}枚</small></span><button data-proj="${r.id}">映写</button><button data-menu="${r.id}" aria-label="ほかの操作">・・・</button></div><div class="strip">${th}</div></div>`);
     if (!r.seen) { r.seen = true; put('rolls', r); }
   }
   box.innerHTML = parts.join('');
@@ -982,8 +1036,17 @@ $('#rolls').onclick = async e => {
     if (r) { r.opened = true; await put('rolls', r); }
     setTimeout(renderAlbum, 1700); return;
   }
-  const ix = e.target.closest('[data-idx]');
-  if (ix) { showIndex(ix.dataset.idx); return; }
+  const mn = e.target.closest('[data-menu]');
+  if (mn) {
+    const id = mn.dataset.menu, r = (await all('rolls')).find(x => x.id === id); if (!r) return;
+    const f = filmById(r.film);
+    actions(`${f.name} ${f.iso}`, [
+      ['インデックスプリント', '1本分を番号つきで1枚に', () => showIndex(id)],
+      ['全部保存', 'このフィルムの写真をまとめて保存', async () => saveFiles((await byRoll(id)).sort((x, y) => x.idx - y.idx))],
+      ['このフィルムを削除', '写真もすべて消えます', async () => { for (const p of await byRoll(id)) await del('photos', p.id); await del('rolls', id); renderAlbum(); toast('削除しました'); }, '本当に削除する(元にもどせません)'],
+    ]);
+    return;
+  }
   const pj = e.target.closest('[data-proj]');
   if (pj) { project((await byRoll(pj.dataset.proj)).sort((x, y) => x.idx - y.idx)); return; }
   const a = e.target.closest('[data-all]');
@@ -996,6 +1059,25 @@ $('#rolls').onclick = async e => {
     await del('rolls', d.dataset.del); renderAlbum();
   }
 };
+/* ---------- action sheet ---------- */
+function actions(title, list) {
+  $('#actHead').textContent = title;
+  const box = $('#acts'); box.innerHTML = '';
+  for (const [label, sub, fn, confirm] of list) {
+    const b = document.createElement('button');
+    b.innerHTML = `${label}<small>${sub}</small>`;
+    if (confirm) b.className = 'warn';
+    b.onclick = () => {
+      if (confirm && !b.dataset.sure) { b.dataset.sure = '1'; b.classList.add('danger'); b.innerHTML = `${confirm}<small>もう一度押すと削除します</small>`; return; }
+      $('#actSheet').hidden = true; fn();
+    };
+    box.appendChild(b);
+  }
+  $('#actSheet').hidden = false;
+}
+$('#actClose').onclick = () => { $('#actSheet').hidden = true; };
+$('#actSheet').onclick = e => { if (e.target.id === 'actSheet') $('#actSheet').hidden = true; };
+
 /* ---------- index print ---------- */
 let idxBlob = null, idxRoll = null;
 async function showIndex(id) {
@@ -1034,11 +1116,12 @@ $('#memory').onclick = e => {
 };
 
 /* ---------- album book ---------- */
-let albumTab = 'rolls', bookUrls = [], edit = null;
+let albumTab = 'rolls', bookUrls = [], edit = null, arrange = false, bookDragged = false, pDrag = null;
 const TAPES = ['#d9b36c', '#9cc4b8', '#e2a3a0', '#c7c0e0'];
 const SLOTS = {1:[[15,20,70]], 2:[[7,15,52],[41,50,52]], 3:[[6,14,46],[50,30,44],[12,56,44]], 4:[[5,14,43],[52,17,43],[6,55,43],[51,57,43]]};
 const bookPages = async () => (await all('book')).sort((a, b) => a.n - b.n);
 function showTab(t) {
+  if (t !== 'book') arrange = false;
   albumTab = t;
   document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === t));
   $('#rolls').hidden = $('#memory').hidden = t !== 'rolls'; $('#book').hidden = t !== 'book'; $('#board').hidden = t !== 'board';
@@ -1064,22 +1147,24 @@ async function drawBook() {
     const slots = SLOTS[Math.max(1, items.length)] || SLOTS[4];
     const figs = items.map(([it, ph], k) => {
       const u = URL.createObjectURL(ph.blob); bookUrls.push(u);
-      const [x, y, w] = slots[k], ww = ph.land ? w : w * .72, xx = ph.land ? x : x + (w - ww) / 2;
+      const [x, y, w] = slots[k], ww = ph.land ? w : w * .72, xx = it.x ?? (ph.land ? x : x + (w - ww) / 2), yy = it.y ?? y;
       const cap = it.cap.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-      return `<figure class="pic" data-pg="${pg.id}" data-k="${pg.items.indexOf(it)}" style="left:${xx}%;top:${y}%;width:${ww}%;transform:rotate(${it.rot}deg);--tape:${TAPES[it.tape % TAPES.length]}"><img src="${u}" alt=""${ageStyle(ageK(ph))}><figcaption>${cap}</figcaption></figure>`;
+      return `<figure class="pic" data-pg="${pg.id}" data-k="${pg.items.indexOf(it)}" style="left:${xx}%;top:${yy}%;width:${ww}%;z-index:${it.z || 1};transform:rotate(${it.rot}deg);--tape:${TAPES[it.tape % TAPES.length]}"><img src="${u}" alt=""${ageStyle(ageK(ph))}><figcaption>${cap}</figcaption></figure>`;
     }).join('');
     const title = (pg.title || '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
     const yel = Math.max(0, ...items.map(([, ph]) => ageK(ph)));
     html.push(`<div class="page" style="--yel:${(.05 + .2 * yel).toFixed(3)}"><div class="ptitle" data-title="${pg.id}">${title || 'タイトルを書く'}</div>${figs}<div class="pno">${pg.n}</div></div>`);
   }
-  box.classList.toggle('sticky', S.paper === 'sticky');
-  const tools = `<div class="btools"><button class="btn" id="impBtn">端末の写真を貼る</button><button class="opt" id="paperBtn" aria-pressed="${S.paper === 'sticky'}">${S.paper === 'sticky' ? '台紙:粘着アルバム' : '台紙:ふつう'}</button></div>`;
-  box.innerHTML = tools + (ps.length ? `<div class="pages">${html.join('')}</div><p class="note" style="margin-top:10px">写真やタイトルをタップすると、メモを書けます。</p>` : '<p class="empty">アルバム帳はまだ空です。<br>写真を開いて「アルバム帳へ」を押すと、<br>ここに貼られていきます。<br>上のボタンから、端末の写真も貼れます。</p>');
+  box.classList.toggle('sticky', S.paper === 'sticky'); box.classList.toggle('arrange', arrange);
+  const tools = `<div class="btools"><button class="opt" id="impBtn">＋ 端末の写真</button><button class="opt" id="moveBtn" aria-pressed="${arrange}">${arrange ? '動かし終わる' : '位置を動かす'}</button><button class="opt" id="paperBtn" aria-pressed="${S.paper === 'sticky'}">${S.paper === 'sticky' ? '台紙:粘着' : '台紙:ふつう'}</button></div>`;
+  box.innerHTML = tools + (ps.length ? `<div class="pages">${html.join('')}</div><p class="note" style="margin-top:10px">${arrange ? '写真をドラッグして、好きな場所へ動かせます。動かした写真がいちばん上に重なります。' : '写真やタイトルをタップすると、メモを書けます。<br>「位置を動かす」で、貼る位置を変えられます。'}</p>` : '<p class="empty">アルバム帳はまだ空です。<br>写真を開いて「アルバム帳へ」を押すと、<br>ここに貼られていきます。<br>上の「＋ 端末の写真」から、端末の写真も貼れます。</p>');
   setTimeout(() => old.forEach(u => URL.revokeObjectURL(u)), 2000);
 }
 $('#book').onclick = async e => {
   if (e.target.closest('#impBtn')) { $('#impIn').click(); return; }
+  if (e.target.closest('#moveBtn')) { arrange = !arrange; drawBook(); if (arrange) toast('写真をドラッグして動かせます'); return; }
   if (e.target.closest('#paperBtn')) { S.paper = S.paper === 'sticky' ? 'paper' : 'sticky'; saveS(); drawBook(); toast(S.paper === 'sticky' ? 'なつかしい粘着アルバムの台紙にしました' : 'ふつうの台紙にもどしました'); return; }
+  if (arrange || bookDragged) { bookDragged = false; return; }
   const t = e.target.closest('[data-title]'), f = e.target.closest('[data-pg]');
   if (!t && !f) return;
   const pg = (await bookPages()).find(p => p.id === (t ? t.dataset.title : f.dataset.pg)); if (!pg) return;
@@ -1107,6 +1192,37 @@ $('#capDel').onclick = async () => {
   if (edit.pg.items.length) await put('book', edit.pg); else await del('book', edit.pg.id);
   closeCap(); drawBook();
 };
+
+/* ---------- book: move photos ---------- */
+$('#book').addEventListener('pointerdown', e => {
+  if (!arrange) return;
+  const el = e.target.closest('.pic'); if (!el) return;
+  e.preventDefault();
+  const pr = el.closest('.page').getBoundingClientRect();
+  const sib = [...el.parentNode.querySelectorAll('.pic')], maxZ = Math.max(1, ...sib.map(p => +p.style.zIndex || 1));
+  el.style.zIndex = maxZ + 1;
+  pDrag = {el, sx:e.clientX, sy:e.clientY, x:parseFloat(el.style.left), y:parseFloat(el.style.top), pw:pr.width, ph:pr.height, moved:false};
+  el.setPointerCapture(e.pointerId); el.classList.add('drag');
+});
+$('#book').addEventListener('pointermove', e => {
+  if (!pDrag) return;
+  const dx = e.clientX - pDrag.sx, dy = e.clientY - pDrag.sy;
+  if (Math.hypot(dx, dy) > 5) pDrag.moved = true;
+  if (!pDrag.moved) return;
+  pDrag.el.style.left = Math.max(-5, Math.min(80, pDrag.x + dx / pDrag.pw * 100)) + '%';
+  pDrag.el.style.top = Math.max(0, Math.min(82, pDrag.y + dy / pDrag.ph * 100)) + '%';
+});
+const pEnd = async () => {
+  if (!pDrag) return;
+  const d = pDrag; pDrag = null; d.el.classList.remove('drag');
+  if (!d.moved) return;
+  bookDragged = true; setTimeout(() => { bookDragged = false; }, 50); tick();
+  const pg = (await bookPages()).find(p => p.id === d.el.dataset.pg), it = pg && pg.items[+d.el.dataset.k]; if (!it) return;
+  it.x = +parseFloat(d.el.style.left).toFixed(1); it.y = +parseFloat(d.el.style.top).toFixed(1); it.z = +d.el.style.zIndex;
+  await put('book', pg);
+};
+$('#book').addEventListener('pointerup', pEnd);
+$('#book').addEventListener('pointercancel', pEnd);
 
 /* ---------- cork board ---------- */
 const PINS = ['#d8432a', '#2f8fd0', '#f2c230', '#3aa060', '#f4f0e8'];
@@ -1313,8 +1429,8 @@ async function saveFiles(ps, raw) {
 let vUrls = [];
 let vMode = '';
 function openViewer(i, mode = '') {
-  vMode = mode; $('#vStick').textContent = mode === 'board' ? 'ボードからはずす' : '貼る';
-  vFuture = false; $('#vFuture').setAttribute('aria-pressed', false); $('#vFuture').textContent = '1年後を見る';
+  vMode = mode; $('#vStick').textContent = mode === 'board' ? 'はずす' : '貼る';
+  vFuture = false; $('#vFuture').setAttribute('aria-pressed', false); $('#vFuture').textContent = '1年後';
   $('#vFuture').hidden = !S.age;
   vUrls.forEach(u => URL.revokeObjectURL(u));
   vUrls = vPhotos.map(p => URL.createObjectURL(p.blob));
@@ -1383,7 +1499,7 @@ $('#vFlip').onclick = async () => {
   if (vFlip) { await drawBackInto(vIdx); rustle(); }
   card && card.classList.toggle('flip', vFlip);
   $('#vFlip').setAttribute('aria-pressed', vFlip); $('#vFlip').textContent = vFlip ? '表にもどす' : '裏返す';
-  $('#vSave').textContent = vFlip ? '裏を保存' : '保存';
+  $('#vSave').textContent = vFlip ? '裏を保存' : '保存'; $('#prints').style.visibility = vFlip ? 'hidden' : '';
 };
 $('#slides').addEventListener('click', e => {
   if (!vFlip || !e.target.closest('.bk')) return;
@@ -1396,7 +1512,7 @@ $('#slides').addEventListener('click', async e => {
   e.stopPropagation(); const p = vPhotos[+s.dataset.stk]; s.classList.add('peel'); rustle();
   p.tip = ''; await put('photos', p); setTimeout(() => s.remove(), 400); renderAlbum();
 });
-$('#vFuture').onclick = () => { vFuture = !vFuture; $('#vFuture').setAttribute('aria-pressed', vFuture); $('#vFuture').textContent = vFuture ? '今にもどす' : '1年後を見る'; showPrint(); };
+$('#vFuture').onclick = () => { vFuture = !vFuture; $('#vFuture').setAttribute('aria-pressed', vFuture); $('#vFuture').textContent = vFuture ? '今にもどす' : '1年後'; showPrint(); };
 async function showPrint() {
   const i = vIdx, p = vPhotos[i], key = p.id + '|' + S.print, img = $('#slides').children[i]?.querySelector('.fr');
   if (!img) return;
@@ -1410,7 +1526,7 @@ function renderPrints() { $('#prints').innerHTML = PRINTS.map(([k, l]) => `<butt
 $('#prints').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; S.print = b.dataset.p; saveS(); renderPrints(); showPrint(); };
 function setCount() {
   document.querySelectorAll('.card.flip').forEach(c => c.classList.remove('flip'));
-  vFlip = false; $('#vFlip').setAttribute('aria-pressed', false); $('#vFlip').textContent = '裏返す'; $('#vSave').textContent = '保存';
+  vFlip = false; $('#prints').style.visibility = ''; $('#vFlip').setAttribute('aria-pressed', false); $('#vFlip').textContent = '裏返す'; $('#vSave').textContent = '保存';
   renderPrints(); showPrint(); $('#vCount').textContent = `${vIdx + 1} / ${vPhotos.length}`; const b = $('#vDel'); b.dataset.sure = ''; b.textContent = '削除'; b.classList.remove('danger'); }
 $('#slides').addEventListener('scroll', () => { const s = $('#slides'), i = Math.round(s.scrollLeft / s.clientWidth); if (i !== vIdx && vPhotos[i]) { vIdx = i; setCount(); } }, {passive:true});
 const closeViewer = () => { $('#viewer').hidden = true; Object.values(bkUrl).forEach(u => URL.revokeObjectURL(u)); bkUrl = {}; Object.values(pUrls).forEach(u => URL.revokeObjectURL(u)); pUrls = {}; vUrls.forEach(u => URL.revokeObjectURL(u)); vUrls = []; $('#slides').innerHTML = ''; };
