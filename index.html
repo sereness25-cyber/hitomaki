@@ -118,6 +118,15 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .card img{grid-area:1/1;max-width:calc(100vw - 20px);max-height:calc(100svh - 230px);object-fit:contain;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .card .bk{transform:rotateY(180deg);cursor:pointer}
 .card.flip{transform:rotateY(180deg)}
+.card .stk{grid-area:1/1;align-self:start;justify-self:end;margin:6% 5% 0 0;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:rotate(6deg) translateZ(1px);background:#ffe45c;color:#3a2a00;font:700 13px/1.35 Yomogi,-apple-system,sans-serif;padding:7px 10px;border-radius:3px;max-width:52%;box-shadow:0 2px 6px rgba(0,0,0,.45);cursor:pointer;transition:transform .35s,opacity .35s}
+.card .stk.peel{opacity:0;transform:rotate(30deg) translate(30px,-40px)}
+.ph .tip{position:absolute;right:3px;top:3px;background:#ffe45c;color:#3a2a00;font-size:10px;font-weight:800;font-style:normal;padding:1px 5px;border-radius:2px;transform:rotate(5deg);box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.idxbtn{display:block;margin:8px auto 0;font-size:13px;font-weight:700;padding:8px 14px;border-radius:999px;background:#2a251e;color:#cfc6b9;min-height:36px}
+.idxv{position:fixed;inset:0;z-index:26;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px}
+.idxv img{max-width:100%;max-height:calc(100svh - 110px);object-fit:contain}
+.idxv .row{display:flex;gap:10px}
+.opt.chg{animation:chg .5s steps(1) infinite}
+@keyframes chg{50%{color:#1b1208;background:#7a5a2a}}
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
 .vfoot{display:flex;justify-content:center;gap:12px;padding:6px 16px calc(env(safe-area-inset-bottom,0px) + 14px)}
 .prints{display:flex;gap:6px;padding:8px 16px 0;overflow-x:auto;scrollbar-width:none}
@@ -225,6 +234,9 @@ video{position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;t
     <button class="opt" id="oDust" aria-pressed="false">ほこり</button>
     <button class="opt" id="oTimer" aria-pressed="false">タイマー</button>
     <button class="opt" id="oMulti" aria-pressed="false">多重露光</button>
+    <button class="opt" id="oBurst" aria-pressed="false">4連写</button>
+    <button class="opt" id="oLens">ふつうレンズ</button>
+    <button class="opt" id="oOops" aria-pressed="false">うっかり</button>
     <button class="opt" id="oZoom">1×</button>
     <button class="opt" id="oOri">たて</button>
   </div>
@@ -294,6 +306,8 @@ video{position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;t
   <div class="pbar"><button class="back" id="pClose">← やめる</button><button class="opt" id="pPrev" aria-label="前へ">◀</button><span id="pCount"></span><button class="opt" id="pNext" aria-label="次へ">▶</button><button class="opt" id="pPause">止める</button></div>
 </div>
 
+<div class="idxv" id="idxv" hidden><img id="idxImg" alt="インデックスプリント"><div class="row"><button class="btn" id="idxSave">保存</button><button class="btn ghost" id="idxClose">閉じる</button></div></div>
+
 <div class="toast" id="toast" hidden></div>
 
 <script>
@@ -306,17 +320,20 @@ const FILMS = [
   {id:'yofukashi',name:'よふかし', iso:800, color:'#6b3fa0', note:'夜の電球の下で映える青み。お店や夜景に', p:{ex:1.12,co:1.1,sa:1.1,fa:.05,sh:[-.07,.03,.1],hi:[.1,.02,-.04],wb:[.86,.96,1.15],gr:.16,vi:.4,bw:0}},
   {id:'sepia',    name:'セピア',   iso:100, color:'#8a5a32', note:'茶色く焼けた、昭和の写真', p:{ex:1.04,co:1.1,sa:1,fa:.09,sh:[.07,.02,-.05],hi:[.1,.05,-.04],wb:[1,1,1],gr:.11,vi:.5,bw:1}},
   {id:'cross',    name:'クロス',   iso:200, color:'#2aa58a', note:'青みの影と黄色い光。90年代の色', p:{ex:1.05,co:1.3,sa:1.3,fa:.02,sh:[-.07,.03,.13],hi:[.08,.1,-.12],wb:[.98,1.04,.9],gr:.08,vi:.3,bw:0}},
+  {id:'toy',      name:'トイカメラ', iso:400, color:'#d8432f', note:'四すみが暗く、色こってり。おもちゃのカメラ', p:{ex:1.1,co:1.35,sa:1.4,fa:.02,sh:[-.04,.02,.06],hi:[.08,.06,-.06],wb:[1.02,1,.94],gr:.1,vi:.9,bw:0}},
   {id:'iroase',   name:'いろあせ', iso:100, color:'#c46a7c', note:'古いアルバムのような、淡い色', p:{ex:1.02,co:.85,sa:.7,fa:.14,sh:[.06,-.02,.06],hi:[.06,.05,-.04],wb:[1.05,.98,.92],gr:.09,vi:.45,bw:0}},
 ];
 const SIZES = [12, 27, 36];
 const DEVS = [['now','すぐ'],['hour','1時間後'],['morning','翌朝9時']];
 const filmById = id => FILMS.find(f => f.id === id) || FILMS[0];
 
-let S = {date:'date', leak:false, flash:false, dust:false, wind:false, print:'none', age:true, timer:false, multi:false, half:false, zoom:1, land:false, face:'environment', dev:'hour', size:27};
+let S = {date:'date', leak:false, flash:false, dust:false, wind:false, print:'none', age:true, timer:false, multi:false, half:false, zoom:1, land:false, pano:false, lens:'none', burst:false, oops:false, face:'environment', dev:'hour', size:27};
 try { Object.assign(S, JSON.parse(localStorage.getItem('hitomaki.s') || '{}')); } catch (e) {}
 if (S.date === true) S.date = 'date'; if (S.date === false) S.date = 'off';
 const DATES = [['date','日付'],['time','日付+時刻'],['off','日付なし']];
-const PRINTS = [['none','そのまま'],['white','白ふち'],['instant','インスタント'],['nega','ネガのふち']];
+const PRINTS = [['none','そのまま'],['white','白ふち'],['square','ましかく'],['instant','インスタント'],['nega','ネガのふち']];
+const LENSES = [['none','ふつうレンズ'],['soft','ソフトレンズ'],['star','キラキラレンズ']];
+const TIPS = {dark:['暗い','ちょっと暗かったかな。次はフラッシュを'],bright:['明るい','光が強すぎたみたい'],blur:['ブレ','ピンボケ注意!'],best:['いいね','いい写真ですね!'],fog:['光','1枚目は光が入っちゃいました']};
 const saveS = () => { try { localStorage.setItem('hitomaki.s', JSON.stringify(S)); } catch (e) {} };
 
 /* ---------- storage ---------- */
@@ -475,7 +492,7 @@ const fmtLeft = ms => { const m = Math.max(1, Math.ceil(ms / 60000)); return m <
 /* ---------- layout ---------- */
 function fit() {
   const st = $('#stage').getBoundingClientRect();
-  const a = isLand() ? 1.5 : 2 / 3;
+  const a = aspectNow();
   let w = st.width - 14, h = w / a;
   if (h > st.height - 14) { h = st.height - 14; w = h * a; }
   finder.style.width = Math.max(0, w) + 'px'; finder.style.height = Math.max(0, h) + 'px';
@@ -581,7 +598,8 @@ function renderTop() {
   else if (roll && stream) hideMsg();
 }
 
-const isLand = () => S.land && !(roll && roll.half);
+const isLand = () => (S.land || S.pano) && !(roll && roll.half);
+const aspectNow = () => roll && roll.half ? 2 / 3 : S.pano ? 3 : S.land ? 1.5 : 2 / 3;
 let multiFirst = null, halfFirst = null;
 function drawGhost() {
   const x = ghost.getContext('2d'); x.clearRect(0, 0, ghost.width, ghost.height);
@@ -605,33 +623,113 @@ function pair(a, b) {
   if (b) x.drawImage(b, W + g, 0, W, H);
   return c;
 }
-function savePhoto(r, idx, canvas, now, land) {
+function savePhoto(r, idx, canvas, now, land, meta) {
   saving = saving.then(async () => {
     const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', .9));
-    await put('photos', {id:r.id + '-' + idx, roll:r.id, film:r.film, idx, blob, takenAt:now.getTime(), land, half:!!r.half});
+    await put('photos', {id:r.id + '-' + idx, roll:r.id, film:r.film, idx, blob, takenAt:now.getTime(), land, half:!!r.half, ...(meta || {})});
     await put('rolls', r);
     if (curView === 'album') renderAlbum();
   }).catch(e => { console.error(e); toast('保存できませんでした'); });
 }
+/* ---------- lens & accidents ---------- */
+function blurCopy(c, f) {
+  const W = c.width, H = c.height, sw = Math.max(4, Math.round(W / f)), sh = Math.max(4, Math.round(H / f));
+  const a = document.createElement('canvas'); a.width = sw; a.height = sh;
+  const ax = a.getContext('2d'); ax.imageSmoothingQuality = 'high'; ax.drawImage(c, 0, 0, sw, sh);
+  const b = document.createElement('canvas'); b.width = W; b.height = H;
+  const bx = b.getContext('2d'); bx.imageSmoothingQuality = 'high'; bx.drawImage(a, 0, 0, W, H);
+  return b;
+}
+function soften(c) {
+  const x = c.getContext('2d'), b = blurCopy(c, 40);
+  x.save(); x.globalCompositeOperation = 'screen'; x.globalAlpha = .5; x.drawImage(b, 0, 0); x.restore();
+  x.save(); x.globalAlpha = .25; x.drawImage(blurCopy(c, 90), 0, 0); x.restore();
+}
+function stars(c) {
+  const W = c.width, H = c.height, sw = 120, sh = Math.max(8, Math.round(sw * H / W));
+  const t = document.createElement('canvas'); t.width = sw; t.height = sh;
+  const tx = t.getContext('2d'); tx.drawImage(c, 0, 0, sw, sh);
+  const d = tx.getImageData(0, 0, sw, sh).data, L = (i, j) => { const k = (j * sw + i) * 4; return .3 * d[k] + .59 * d[k + 1] + .11 * d[k + 2]; };
+  const pts = [];
+  for (let j = 1; j < sh - 1; j++) for (let i = 1; i < sw - 1; i++) {
+    const l = L(i, j); if (l < 232) continue;
+    let mx = true; for (let dj = -1; dj <= 1 && mx; dj++) for (let di = -1; di <= 1; di++) if ((di || dj) && L(i + di, j + dj) > l) { mx = false; break; }
+    if (mx) pts.push([i, j, l]);
+  }
+  pts.sort((a, b) => b[2] - a[2]);
+  const pick = [], gap = sw * .08;
+  for (const p of pts) { if (pick.length >= 10) break; if (pick.every(q => Math.hypot(q[0] - p[0], q[1] - p[1]) > gap)) pick.push(p); }
+  const x = c.getContext('2d'), m = Math.min(W, H), sc = W / sw;
+  x.save(); x.globalCompositeOperation = 'lighter';
+  for (const [i, j, l] of pick) {
+    const cx = (i + .5) * sc, cy = (j + .5) * sc, len = m * (.06 + .1 * (l - 232) / 23) * (.7 + Math.random() * .5);
+    const g = x.createRadialGradient(cx, cy, 0, cx, cy, len * .25); g.addColorStop(0, 'rgba(255,250,235,.9)'); g.addColorStop(1, 'rgba(255,240,210,0)');
+    x.fillStyle = g; x.beginPath(); x.arc(cx, cy, len * .25, 0, 7); x.fill();
+    for (let r = 0; r < 4; r++) {
+      const a = Math.PI / 4 * 0 + Math.PI / 2 * r + .35, ex = cx + Math.cos(a) * len, ey = cy + Math.sin(a) * len;
+      const lg = x.createLinearGradient(cx, cy, ex, ey); lg.addColorStop(0, 'rgba(255,252,240,.95)'); lg.addColorStop(1, 'rgba(255,240,220,0)');
+      x.strokeStyle = lg; x.lineWidth = Math.max(1.5, m * .0035); x.lineCap = 'round';
+      x.beginPath(); x.moveTo(cx, cy); x.lineTo(ex, ey); x.stroke();
+    }
+  }
+  x.restore();
+}
+function fog(c) {
+  const x = c.getContext('2d'), W = c.width, H = c.height, left = Math.random() < .5;
+  const g = x.createLinearGradient(left ? 0 : W, 0, left ? W * .5 : W * .5, 0);
+  g.addColorStop(0, 'rgba(255,235,200,.95)'); g.addColorStop(.15, 'rgba(255,150,60,.75)'); g.addColorStop(.45, 'rgba(230,80,20,.3)'); g.addColorStop(1, 'rgba(200,60,10,0)');
+  x.save(); x.globalCompositeOperation = 'screen'; x.fillStyle = g; x.fillRect(0, 0, W, H); x.restore();
+}
+function finger(c) {
+  const x = c.getContext('2d'), W = c.width, H = c.height, m = Math.min(W, H), corner = Math.floor(Math.random() * 4);
+  const cx = corner % 2 ? W : 0, cy = corner > 1 ? H : 0;
+  x.save(); x.translate(cx + (corner % 2 ? -1 : 1) * m * .04, cy + (corner > 1 ? -1 : 1) * m * .1);
+  x.rotate((corner % 2 ? -1 : 1) * (corner > 1 ? 1 : -1) * (.5 + Math.random() * .4)); x.scale(1, .62);
+  const r = m * (.48 + Math.random() * .12), g = x.createRadialGradient(0, 0, 0, 0, 0, r);
+  g.addColorStop(0, 'rgba(60,24,14,.97)'); g.addColorStop(.5, 'rgba(120,52,32,.92)'); g.addColorStop(.75, 'rgba(190,105,75,.55)'); g.addColorStop(1, 'rgba(230,150,110,0)');
+  x.fillStyle = g; x.beginPath(); x.arc(0, 0, r, 0, 7); x.fill(); x.restore();
+}
+
+/* ---------- shooting ---------- */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function grab(cr, W, H, o) {
+  cap.width = W; cap.height = H;
+  CR.draw(vid, {cr, mir:S.face === 'user', fl:S.flash ? 1 : 0, tm:Math.random() * 500, p:curFilm().p, lk:o.lk, lp:o.lp, gs:Math.max(1, H / 900)});
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  c.getContext('2d').drawImage(cap, 0, 0); return c;
+}
+function flashGo() { const fl = $('#flash'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go'); }
 async function shoot() {
   if (!roll || busy || needWind || !CR || !vid.videoWidth || roll.shot >= roll.total) return;
   busy = true; click();
   if (navigator.vibrate) navigator.vibrate(25);
-  const fl = $('#flash'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go');
+  flashGo();
   try {
-    const land = isLand(), aspect = land ? 1.5 : 2 / 3, cr = crop(vid.videoWidth, vid.videoHeight, aspect, S.zoom);
-    let W = vid.videoWidth * cr[2], H = vid.videoHeight * cr[3]; const k = Math.min(1, (roll.half ? 1600 : 2400) / Math.max(W, H));
-    W = Math.round(W * k); H = Math.round(H * k); cap.width = W; cap.height = H;
-    const leak = S.leak ? .45 + Math.random() * .55 : 0;
-    CR.draw(vid, {cr, mir:S.face === 'user', fl:S.flash ? 1 : 0, tm:Math.random() * 500, p:curFilm().p, lk:leak, lp:[Math.random() < .5 ? -.05 : 1.05, Math.random()], gs:Math.max(1, H / 900)});
-    let c2 = document.createElement('canvas'); c2.width = W; c2.height = H;
-    c2.getContext('2d').drawImage(cap, 0, 0);
+    const land = isLand(), cr = crop(vid.videoWidth, vid.videoHeight, aspectNow(), S.zoom);
+    let W = vid.videoWidth * cr[2], H = vid.videoHeight * cr[3]; const k = Math.min(1, (roll.half ? 1600 : S.pano ? 3000 : 2400) / Math.max(W, H));
+    W = Math.round(W * k); H = Math.round(H * k);
+    const first = roll.shot === 0 && !multiFirst && Math.random() < .75;
+    const leak = S.leak ? .45 + Math.random() * .55 : 0, lp = [Math.random() < .5 ? -.05 : 1.05, Math.random()];
+    let c2;
+    if (S.burst && !S.multi) {
+      c2 = document.createElement('canvas'); c2.width = W; c2.height = H;
+      const x = c2.getContext('2d'), g = Math.max(2, Math.round(Math.min(W, H) * .012)), hw = Math.floor((W - g) / 2), hh = Math.floor((H - g) / 2);
+      x.fillStyle = '#0d0a07'; x.fillRect(0, 0, W, H);
+      for (let i = 0; i < 4; i++) {
+        if (i) { await sleep(260); click(); flashGo(); }
+        x.drawImage(grab(cr, hw, hh, {lk:leak, lp}), (i % 2) * (hw + g), (i > 1 ? 1 : 0) * (hh + g));
+      }
+    } else c2 = grab(cr, W, H, {lk:leak, lp});
     const now = new Date();
     if (S.multi) {
-      if (!multiFirst || multiFirst.width !== W) { multiFirst = c2; drawGhost(); busy = false; toast('もう1回撮ると、2枚が重なります'); return; }
+      if (!multiFirst || multiFirst.width !== W) { multiFirst = c2; drawGhost(); busy = false; chargeFlash(); toast('もう1回撮ると、2枚が重なります'); return; }
       c2 = blend(multiFirst, c2); multiFirst = null; drawGhost();
     }
+    if (S.lens === 'soft') soften(c2); else if (S.lens === 'star') stars(c2);
+    if (first) fog(c2);
+    if (S.oops && Math.random() < .3) finger(c2);
     if (S.dust) dust(c2.getContext('2d'), W, H);
+    chargeFlash();
     const r = roll, n = ++r.shot, last = n >= r.total;
     if (!last && S.wind) needWind = true;
     let out = c2, outLand = land, idx = n;
@@ -648,15 +746,36 @@ async function shoot() {
     if (S.date !== 'off') stamp(out.getContext('2d'), out.width, out.height, now, S.date);
     renderTop(); busy = false;
     if (last) { setTimeout(rewind, 250); sendRoll(); }
-    savePhoto(r, idx, out, now, outLand);
+    savePhoto(r, idx, out, now, outLand, first ? {fog:true} : null);
   } catch (e) { console.error(e); toast('うまく撮れませんでした。もう一度どうぞ'); busy = false; }
 }
+
+/* ---------- flash charge ---------- */
+let flashAt = 0, chgT = null;
+function chargeFlash() {
+  if (!S.flash) return;
+  const dur = 2.4; flashAt = Date.now() + dur * 1000;
+  $('#oFlash').classList.add('chg'); clearTimeout(chgT);
+  chgT = setTimeout(() => { $('#oFlash').classList.remove('chg'); beep(); }, dur * 1000);
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime;
+    o.type = 'sine'; o.frequency.setValueAtTime(900, t); o.frequency.exponentialRampToValueAtTime(7800, t + dur);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.035, t + .15); g.gain.setValueAtTime(.035, t + dur - .2); g.gain.linearRampToValueAtTime(0, t + dur);
+    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur);
+  } catch (e) {}
+}
+function beep() {
+  try { const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; o.frequency.value = 3300; g.gain.setValueAtTime(.05, t); g.gain.exponentialRampToValueAtTime(.0001, t + .09); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + .1); } catch (e) {}
+}
+function stopCharge() { flashAt = 0; clearTimeout(chgT); $('#oFlash').classList.remove('chg'); }
 
 /* ---------- self timer ---------- */
 let timerId = null;
 function cancelTimer() { clearInterval(timerId); timerId = null; $('#lamp').hidden = true; }
 function onShutter() {
   if (timerId) { cancelTimer(); toast('タイマーを止めました'); return; }
+  if (S.flash && roll && Date.now() < flashAt) { toast('フラッシュを充電中…ピッと鳴るまで待ってね'); return; }
   if (!S.timer || !roll || needWind) { shoot(); return; }
   let n = 10; const lamp = $('#lamp');
   lamp.hidden = false; lamp.className = 'lamp blink'; $('#lampN').textContent = n; tick();
@@ -710,17 +829,21 @@ $('#filmBtn').onclick = openSheet;
 function renderOpts() {
   $('#oDate').setAttribute('aria-pressed', S.date !== 'off'); $('#oDate').textContent = DATES.find(d => d[0] === S.date)[1];
   $('#oLeak').setAttribute('aria-pressed', S.leak); $('#oFlash').setAttribute('aria-pressed', S.flash); $('#oDust').setAttribute('aria-pressed', S.dust);
-  $('#oTimer').setAttribute('aria-pressed', S.timer); $('#oMulti').setAttribute('aria-pressed', S.multi); $('#oOri').hidden = !!(roll && roll.half);
-  $('#oZoom').textContent = S.zoom + '×'; $('#oOri').textContent = S.land ? 'よこ' : 'たて';
+  $('#oTimer').setAttribute('aria-pressed', S.timer); $('#oMulti').setAttribute('aria-pressed', S.multi); $('#oBurst').setAttribute('aria-pressed', S.burst); $('#oOops').setAttribute('aria-pressed', S.oops);
+  $('#oLens').setAttribute('aria-pressed', S.lens !== 'none'); $('#oLens').textContent = (LENSES.find(l => l[0] === S.lens) || LENSES[0])[1]; $('#oOri').hidden = !!(roll && roll.half);
+  $('#oZoom').textContent = S.zoom + '×'; $('#oOri').textContent = S.pano ? 'パノラマ' : S.land ? 'よこ' : 'たて';
 }
 $('#oDate').onclick = () => { const i = DATES.findIndex(d => d[0] === S.date); S.date = DATES[(i + 1) % DATES.length][0]; saveS(); renderOpts(); drawStampPrev(); };
-$('#oFlash').onclick = () => { S.flash = !S.flash; saveS(); renderOpts(); };
+$('#oFlash').onclick = () => { S.flash = !S.flash; saveS(); renderOpts(); if (S.flash) chargeFlash(); else stopCharge(); };
+$('#oBurst').onclick = () => { S.burst = !S.burst; if (S.burst && S.multi) { S.multi = false; multiFirst = null; drawGhost(); } saveS(); renderOpts(); toast(S.burst ? '1回のシャッターで、4コマが1枚に並びます' : '4連写をやめました'); };
+$('#oLens').onclick = () => { const i = LENSES.findIndex(l => l[0] === S.lens); S.lens = LENSES[(i + 1) % LENSES.length][0]; saveS(); renderOpts(); toast({none:'ふつうのレンズにもどしました',soft:'ふんわりにじむソフトレンズ',star:'光がキラッと十字に光ります'}[S.lens]); };
+$('#oOops').onclick = () => { S.oops = !S.oops; saveS(); renderOpts(); toast(S.oops ? 'ときどき指が写りこみます(わざと)' : 'うっかりをやめました'); };
 $('#oDust').onclick = () => { S.dust = !S.dust; saveS(); renderOpts(); };
 $('#oTimer').onclick = () => { S.timer = !S.timer; if (!S.timer) cancelTimer(); saveS(); renderOpts(); };
-$('#oMulti').onclick = () => { S.multi = !S.multi; if (!S.multi) { multiFirst = null; drawGhost(); } saveS(); renderOpts(); toast(S.multi ? '2回シャッターを切ると、1枚に重なります' : '多重露光をやめました'); };
+$('#oMulti').onclick = () => { S.multi = !S.multi; if (S.multi) S.burst = false; if (!S.multi) { multiFirst = null; drawGhost(); } saveS(); renderOpts(); toast(S.multi ? '2回シャッターを切ると、1枚に重なります' : '多重露光をやめました'); };
 $('#oLeak').onclick = () => { S.leak = !S.leak; saveS(); renderOpts(); };
 $('#oZoom').onclick = () => { S.zoom = S.zoom === 1 ? 2 : 1; saveS(); renderOpts(); };
-$('#oOri').onclick = () => { S.land = !S.land; saveS(); renderOpts(); fit(); };
+$('#oOri').onclick = () => { if (S.pano) { S.pano = false; S.land = false; } else if (S.land) S.pano = true; else S.land = true; saveS(); renderOpts(); fit(); };
 $('#flip').onclick = () => { S.face = S.face === 'user' ? 'environment' : 'user'; saveS(); startCam(); };
 $('#shutter').onclick = onShutter;
 document.addEventListener('keydown', e => { if (curView === 'cam' && $('#sheet').hidden && (e.code === 'Space' || e.key === 'Enter') && e.target === document.body) { e.preventDefault(); onShutter(); } });
@@ -757,6 +880,31 @@ function agePixels(x, w, h, k) {
 function rustle() { noiseSound(.55, a => (Math.random() < .3 ? 1 : .25) * Math.min(1, a * 20) * Math.exp(-a * 4), .3, 2600); }
 $('#ageBtn').onclick = () => { S.age = !S.age; saveS(); $('#ageBtn').setAttribute('aria-pressed', S.age); toast(S.age ? '写真が年月で少しずつ色あせます' : '色あせを止めました'); showTab(albumTab); };
 
+async function tipRoll(ps) {
+  const info = [];
+  for (const p of ps) {
+    if (p.tip !== undefined) continue;
+    let tip = '';
+    if (p.fog) tip = 'fog';
+    else {
+      try {
+        const im = await loadImg(p.blob), w = 160, h = Math.max(8, Math.round(w * im.naturalHeight / im.naturalWidth));
+        const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(im, 0, 0, w, h);
+        const d = x.getImageData(0, 0, w, h).data, L = new Float32Array(w * h); let sum = 0, sat = 0;
+        for (let i = 0; i < w * h; i++) { const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2]; L[i] = .3 * r + .59 * g + .11 * b; sum += L[i]; sat += Math.max(r, g, b) - Math.min(r, g, b); }
+        const mean = sum / (w * h); let lap = 0, vr = 0;
+        for (let j = 1; j < h - 1; j++) for (let i = 1; i < w - 1; i++) { const k = j * w + i; lap += Math.abs(4 * L[k] - L[k - 1] - L[k + 1] - L[k - w] - L[k + w]); }
+        for (let i = 0; i < w * h; i++) vr += (L[i] - mean) ** 2;
+        lap /= (w - 2) * (h - 2);
+        if (mean < 48) tip = 'dark'; else if (mean > 212) tip = 'bright'; else if (lap < 2.2) tip = 'blur';
+        else info.push([p, Math.sqrt(vr / (w * h)) + sat / (w * h) * .5]);
+      } catch (e) { console.error(e); }
+    }
+    p.tip = tip;
+  }
+  if (ps.length >= 4 && info.length) { info.sort((a, b) => b[1] - a[1]); info[0][0].tip = 'best'; }
+  for (const p of ps) if (p.tip !== undefined) await put('photos', p);
+}
 let rq = Promise.resolve();
 function renderAlbum() { return rq = rq.then(drawAlbum).catch(e => console.error(e)); }
 async function drawAlbum() {
@@ -773,6 +921,7 @@ async function drawAlbum() {
       continue;
     }
     const ps = (await byRoll(r.id)).sort((a, b) => a.idx - b.idx);
+    if (r.opened !== false && ps.some(p => p.tip === undefined)) await tipRoll(ps);
     for (const p of ps) {
       const d = new Date(p.takenAt), ago = (today.getFullYear() - d.getFullYear()) * 12 + today.getMonth() - d.getMonth();
       if (ago > 0 && d.getDate() === today.getDate()) (mem[ago] = mem[ago] || []).push(p);
@@ -784,8 +933,8 @@ async function drawAlbum() {
       if (!r.seen) { r.seen = true; put('rolls', r); }
       continue;
     }
-    const th = ps.map((p, i) => { const u = URL.createObjectURL(p.blob); urls.push(u); return `<button class="ph${p.land ? ' l' : ''}" data-r="${r.id}" data-i="${i}"><img src="${u}" alt="${i + 1}枚目" loading="lazy"${ageStyle(ageK(p))}><small>${p.idx}</small></button>`; }).join('');
-    parts.push(`<div class="roll"><div class="rhead"><span class="box" style="background:${f.color}">${f.iso}</span><span class="grow"><b>${f.name}</b><small>${when}から・${ps.length}枚</small></span><button data-proj="${r.id}">映写</button><button data-all="${r.id}">全部保存</button><button data-del="${r.id}">削除</button></div><div class="strip">${th}</div></div>`);
+    const th = ps.map((p, i) => { const u = URL.createObjectURL(p.blob); urls.push(u); return `<button class="ph${p.land ? ' l' : ''}" data-r="${r.id}" data-i="${i}"><img src="${u}" alt="${i + 1}枚目" loading="lazy"${ageStyle(ageK(p))}><small>${p.idx}</small>${p.tip && TIPS[p.tip] ? `<i class="tip">${TIPS[p.tip][0]}</i>` : ''}</button>`; }).join('');
+    parts.push(`<div class="roll"><div class="rhead"><span class="box" style="background:${f.color}">${f.iso}</span><span class="grow"><b>${f.name}</b><small>${when}から・${ps.length}枚</small></span><button data-proj="${r.id}">映写</button><button data-all="${r.id}">全部保存</button><button data-del="${r.id}">削除</button></div><div class="strip">${th}</div><button class="idxbtn" data-idx="${r.id}">インデックスプリントを見る</button></div>`);
     if (!r.seen) { r.seen = true; put('rolls', r); }
   }
   box.innerHTML = parts.join('');
@@ -810,6 +959,8 @@ $('#rolls').onclick = async e => {
     if (r) { r.opened = true; await put('rolls', r); }
     setTimeout(renderAlbum, 1700); return;
   }
+  const ix = e.target.closest('[data-idx]');
+  if (ix) { showIndex(ix.dataset.idx); return; }
   const pj = e.target.closest('[data-proj]');
   if (pj) { project((await byRoll(pj.dataset.proj)).sort((x, y) => x.idx - y.idx)); return; }
   const a = e.target.closest('[data-all]');
@@ -822,6 +973,37 @@ $('#rolls').onclick = async e => {
     await del('rolls', d.dataset.del); renderAlbum();
   }
 };
+/* ---------- index print ---------- */
+let idxBlob = null, idxRoll = null;
+async function showIndex(id) {
+  const r = (await all('rolls')).find(x => x.id === id); if (!r) return;
+  toast('インデックスプリントを焼いています…');
+  const ps = (await byRoll(id)).sort((a, b) => a.idx - b.idx), f = filmById(r.film);
+  const cols = 6, cw = 220, chh = 300, pad = 40, gap = 16, top = 170, rows = Math.ceil(ps.length / cols);
+  const c = document.createElement('canvas'); c.width = pad * 2 + cols * cw + (cols - 1) * gap; c.height = top + rows * (chh + 44) + pad;
+  const x = c.getContext('2d');
+  x.fillStyle = '#f5f1e8'; x.fillRect(0, 0, c.width, c.height);
+  x.fillStyle = '#2b2620'; x.font = '800 44px -apple-system,sans-serif'; x.textBaseline = 'alphabetic'; x.fillText('ひとまき写真店  INDEX PRINT', pad, 72);
+  const d = new Date(r.createdAt), rd = new Date(r.readyAt || r.sentAt);
+  x.font = '600 26px ui-monospace,Menlo,monospace'; x.fillStyle = '#5a5248';
+  x.fillText(`${f.name} ${f.iso}   ${ps.length}枚   撮影 ${md(d)}   仕上がり ${md(rd)}`, pad, 120);
+  x.fillStyle = '#e07b2a'; x.fillRect(pad, 140, c.width - pad * 2, 4);
+  for (const [i, p] of ps.entries()) {
+    const cx = pad + (i % cols) * (cw + gap), cy = top + Math.floor(i / cols) * (chh + 44);
+    x.fillStyle = '#16100a'; x.fillRect(cx, cy, cw, chh);
+    try {
+      const im = await loadImg(p.blob), sc = Math.min((cw - 12) / im.naturalWidth, (chh - 12) / im.naturalHeight), w = im.naturalWidth * sc, h = im.naturalHeight * sc;
+      x.drawImage(im, cx + (cw - w) / 2, cy + (chh - h) / 2, w, h);
+    } catch (e) {}
+    x.fillStyle = '#e07b2a'; x.font = '700 24px -apple-system,sans-serif'; x.fillText(String(p.idx), cx + 4, cy + chh + 30);
+  }
+  const kk = ps.length ? ageK(ps[0]) : 0; if (kk > .005) agePixels(x, c.width, c.height, kk);
+  idxBlob = await new Promise(res => c.toBlob(res, 'image/jpeg', .9)); idxRoll = r;
+  const img = $('#idxImg'); if (img.src) URL.revokeObjectURL(img.src); img.src = URL.createObjectURL(idxBlob);
+  $('#idxv').hidden = false;
+}
+$('#idxClose').onclick = () => { $('#idxv').hidden = true; };
+$('#idxSave').onclick = () => { if (idxBlob) saveFiles([{blob:idxBlob, takenAt:idxRoll.createdAt, idx:'index'}], true); };
 let memPhotos = [];
 $('#memory').onclick = e => {
   const b = e.target.closest('[data-m]'); if (b) { vPhotos = memPhotos.slice(); openViewer(+b.dataset.m); return; }
@@ -998,8 +1180,9 @@ async function compose(p, style, k = 0) {
   if (style === 'none' && k <= .005) return p.blob;
   const im = await loadImg(p.blob), w = im.naturalWidth, h = im.naturalHeight, m = Math.min(w, h);
   const c = document.createElement('canvas'), x = c.getContext('2d');
-  let ox, oy;
+  let ox, oy, sx = 0, sy = 0, sw = w, sh = h;
   if (style === 'none') { c.width = w; c.height = h; ox = oy = 0; }
+  else if (style === 'square') { const b = Math.round(m * .06); sx = (w - m) / 2; sy = (h - m) / 2; sw = sh = m; c.width = m + b * 2; c.height = m + b * 3; ox = oy = b; x.fillStyle = '#f7f4ee'; x.fillRect(0, 0, c.width, c.height); }
   else if (style === 'white') { const b = Math.round(m * .045); c.width = w + b * 2; c.height = h + b * 2; ox = oy = b; x.fillStyle = '#f7f4ee'; x.fillRect(0, 0, c.width, c.height); }
   else if (style === 'instant') {
     const b = Math.round(m * .06), bb = Math.round(m * .26); c.width = w + b * 2; c.height = h + b + bb; ox = oy = b;
@@ -1024,7 +1207,7 @@ async function compose(p, style, k = 0) {
     x.fillText(`${p.idx}`, L * .2, ty2); x.fillText(`${f.name}`, L * .55, ty2);
     x.restore();
   }
-  x.drawImage(im, ox, oy);
+  x.drawImage(im, sx, sy, sw, sh, ox, oy, sw, sh);
   if (k > .005) agePixels(x, c.width, c.height, k);
   return await new Promise(res => c.toBlob(res, 'image/jpeg', .92));
 }
@@ -1049,7 +1232,7 @@ function openViewer(i) {
   $('#vFuture').hidden = !S.age;
   vUrls.forEach(u => URL.revokeObjectURL(u));
   vUrls = vPhotos.map(p => URL.createObjectURL(p.blob));
-  $('#slides').innerHTML = vUrls.map((u, k) => `<div class="slide"><div class="card"><img class="fr" src="${u}" alt="${k + 1}枚目"><img class="bk" alt="${k + 1}枚目の裏"></div></div>`).join('');
+  $('#slides').innerHTML = vUrls.map((u, k) => `<div class="slide"><div class="card"><img class="fr" src="${u}" alt="${k + 1}枚目"><img class="bk" alt="${k + 1}枚目の裏">${vPhotos[k].tip && TIPS[vPhotos[k].tip] ? `<span class="stk" data-stk="${k}" title="タップではがす">${TIPS[vPhotos[k].tip][1]}</span>` : ''}</div></div>`).join('');
   $('#viewer').hidden = false; vIdx = i; setCount();
   requestAnimationFrame(() => $('#slides').children[i].scrollIntoView({inline:'center', block:'nearest'}));
 }
@@ -1121,6 +1304,11 @@ $('#slides').addEventListener('click', e => {
   const p = vPhotos[vIdx]; edit = {photo:p};
   $('#capHead').textContent = '写真の裏のメモ'; $('#capIn').value = p.back || ''; $('#capIn').placeholder = '例:みんなで海へ。またいこうね';
   $('#capTilt').hidden = $('#capDel').hidden = true; $('#capSheet').hidden = false;
+});
+$('#slides').addEventListener('click', async e => {
+  const s = e.target.closest('[data-stk]'); if (!s || vFlip) return;
+  e.stopPropagation(); const p = vPhotos[+s.dataset.stk]; s.classList.add('peel'); rustle();
+  p.tip = ''; await put('photos', p); setTimeout(() => s.remove(), 400); renderAlbum();
 });
 $('#vFuture').onclick = () => { vFuture = !vFuture; $('#vFuture').setAttribute('aria-pressed', vFuture); $('#vFuture').textContent = vFuture ? '今にもどす' : '1年後を見る'; showPrint(); };
 async function showPrint() {
