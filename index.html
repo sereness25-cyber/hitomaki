@@ -155,6 +155,13 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .acts button.warn{color:#ff9a80}
 .fxsum{position:absolute;left:12px;top:12px;z-index:3;display:flex;gap:4px;flex-wrap:wrap;max-width:70%;pointer-events:none}
 .fxsum span{background:rgba(0,0,0,.55);color:#ffd9a3;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px}
+#book .fc{display:grid;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,.7,.3,1)}
+#book .fc img{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#book .fc .fb{transform:rotateY(180deg);height:100%;object-fit:cover}
+#book .fc .fb:not([src]){visibility:hidden}
+#book .pic.flip .fc{transform:rotateY(180deg)}
+#book .pic.flip::before{opacity:.5}
+@media(prefers-reduced-motion:reduce){#book .fc{transition:none}}
 #book.arrange .pic{touch-action:none;cursor:move;outline:2px dashed rgba(255,159,46,.9);outline-offset:4px}
 #book.arrange .pic.drag{outline-style:solid}
 .donebar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:28;display:flex;align-items:center;gap:12px;background:#2a251e;border-radius:999px;padding:8px 8px 8px 18px;box-shadow:0 8px 24px rgba(0,0,0,.6);white-space:nowrap}
@@ -1155,7 +1162,7 @@ async function drawBook() {
       const u = URL.createObjectURL(ph.blob); bookUrls.push(u);
       const [x, y, w] = slots[k], ww = ph.land ? w : w * .72, xx = it.x ?? (ph.land ? x : x + (w - ww) / 2), yy = it.y ?? y;
       const cap = it.cap.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-      return `<figure class="pic" data-pg="${pg.id}" data-k="${pg.items.indexOf(it)}" style="left:${xx}%;top:${yy}%;width:${ww}%;z-index:${it.z || 1};transform:rotate(${it.rot}deg);--tape:${TAPES[it.tape % TAPES.length]}"><img src="${u}" alt=""${ageStyle(ageK(ph))}><figcaption>${cap}</figcaption></figure>`;
+      return `<figure class="pic" data-pg="${pg.id}" data-k="${pg.items.indexOf(it)}" style="left:${xx}%;top:${yy}%;width:${ww}%;z-index:${it.z || 1};transform:rotate(${it.rot}deg);--tape:${TAPES[it.tape % TAPES.length]}"><div class="fc"><img class="ff" src="${u}" alt=""${ageStyle(ageK(ph))}><img class="fb" alt="写真の裏"${ageStyle(ageK(ph))}></div><figcaption>${cap}</figcaption></figure>`;
     }).join('');
     const title = (pg.title || '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
     const yel = Math.max(0, ...items.map(([, ph]) => ageK(ph)));
@@ -1172,6 +1179,7 @@ $('#book').onclick = async e => {
   if (e.target.closest('#paperBtn')) { S.paper = S.paper === 'sticky' ? 'paper' : 'sticky'; saveS(); drawBook(); toast(S.paper === 'sticky' ? 'なつかしい粘着アルバムの台紙にしました' : 'ふつうの台紙にもどしました'); return; }
   if (arrange || bookDragged) { bookDragged = false; return; }
   const t = e.target.closest('[data-title]'), f = e.target.closest('[data-pg]');
+  if (f && !t && !e.target.closest('figcaption')) { picActions(f); return; }
   if (!t && !f) return;
   const pg = (await bookPages()).find(p => p.id === (t ? t.dataset.title : f.dataset.pg)); if (!pg) return;
   edit = t ? {pg, title:true} : {pg, k:+f.dataset.k};
@@ -1186,7 +1194,7 @@ const closeCap = () => { $('#capSheet').hidden = true; edit = null; };
 $('#capClose').onclick = closeCap;
 $('#capSheet').onclick = e => { if (e.target.id === 'capSheet') closeCap(); };
 $('#capOk').onclick = async () => { if (!edit) return; const v = $('#capIn').value.trim();
-  if (edit.photo) { const ph = await get('photos', edit.photo.id); edit.photo.back = v; if (ph) { ph.back = v; await put('photos', ph); } closeCap(); drawBackInto(vIdx); return; } if (edit.title) edit.pg.title = v; else edit.pg.items[edit.k].cap = v; await put('book', edit.pg); closeCap(); drawBook(); };
+  if (edit.photo) { const ph = await get('photos', edit.photo.id), fig = edit.fig, eph = edit.photo; edit.photo.back = v; if (ph) { ph.back = v; await put('photos', ph); } closeCap(); if (fig) figBack(fig, eph); else drawBackInto(vIdx); return; } if (edit.title) edit.pg.title = v; else edit.pg.items[edit.k].cap = v; await put('book', edit.pg); closeCap(); drawBook(); };
 $('#capIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('#capOk').click(); });
 $('#capTilt').onclick = async () => { if (!edit) return; const it = edit.pg.items[edit.k]; it.rot = +(Math.random() * 10 - 5).toFixed(1); it.tape = (it.tape + 1) % TAPES.length; await put('book', edit.pg); drawBook(); };
 $('#capDel').onclick = async () => {
@@ -1198,6 +1206,57 @@ $('#capDel').onclick = async () => {
   if (edit.pg.items.length) await put('book', edit.pg); else await del('book', edit.pg.id);
   closeCap(); drawBook();
 };
+
+/* ---------- book: flip & photo menu ---------- */
+function openBackMemo(p, fig) {
+  edit = {photo:p, fig};
+  $('#capHead').textContent = '写真の裏のメモ'; $('#capIn').value = p.back || ''; $('#capIn').placeholder = '例:みんなで海へ。またいこうね';
+  $('#capTilt').hidden = $('#capDel').hidden = true; $('#capSheet').hidden = false;
+}
+async function figBack(fig, p) {
+  const fr = fig.querySelector('.ff'), fb = fig.querySelector('.fb');
+  if (!fr.complete || !fr.naturalWidth) await new Promise(r => { fr.onload = r; setTimeout(r, 1500); });
+  const c = await renderBack(p, fr.naturalWidth || 1200, fr.naturalHeight || 1800, true);
+  const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', .9));
+  if (fb.src) URL.revokeObjectURL(fb.src);
+  fb.src = URL.createObjectURL(blob); bookUrls.push(fb.src);
+}
+async function flipFig(fig, p) {
+  const on = !fig.classList.contains('flip');
+  if (on) { await figBack(fig, p); rustle(); }
+  fig.classList.toggle('flip', on);
+}
+async function picActions(fig) {
+  const pg = (await bookPages()).find(x => x.id === fig.dataset.pg), k = +fig.dataset.k, it = pg && pg.items[k]; if (!it) return;
+  const p = await get('photos', it.pid); if (!p) return;
+  const openCap = () => {
+    edit = {pg, k};
+    $('#capHead').textContent = '写真のメモ'; $('#capIn').value = it.cap; $('#capIn').placeholder = '例:はじめての海';
+    $('#capTilt').hidden = $('#capDel').hidden = true; $('#capSheet').hidden = false;
+  };
+  if (fig.classList.contains('flip')) {
+    actions('写真の裏', [
+      ['表にもどす', '', () => flipFig(fig, p)],
+      ['裏にメモを書く', 'ボールペンで書いたような字になります', () => openBackMemo(p, fig)],
+    ]);
+    return;
+  }
+  actions('この写真', [
+    ['裏返す', '裏の日付やスタンプ、メモを見る', () => flipFig(fig, p)],
+    ['大きく見る', '保存・プリントもここから', async () => {
+      const ps = []; for (const i of pg.items) { const ph = await get('photos', i.pid); if (ph) ps.push(ph); }
+      vPhotos = ps; openViewer(Math.max(0, ps.findIndex(x => x.id === p.id)));
+    }],
+    ['下にメモを書く', '写真の下の手書きメモ', openCap],
+    ['かたむきを変える', 'テープの色も変わります', async () => { it.rot = +(Math.random() * 10 - 5).toFixed(1); it.tape = (it.tape + 1) % TAPES.length; await put('book', pg); drawBook(); }],
+    ['はがす', 'アルバム帳から外します', async () => {
+      const [rm] = pg.items.splice(k, 1);
+      if (rm && rm.pid.startsWith('imp') && !(await get('board', rm.pid))) await del('photos', rm.pid);
+      if (pg.items.length) await put('book', pg); else await del('book', pg.id);
+      drawBook(); toast('はがしました');
+    }, '本当にはがす'],
+  ]);
+}
 
 /* ---------- book: move photos ---------- */
 function setArrange(on) { arrange = on; pDrag = null; $('#doneBar').hidden = !on; drawBook(); if (!on) toast('位置を保存しました'); }
