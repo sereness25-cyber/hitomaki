@@ -114,6 +114,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .slides::-webkit-scrollbar{display:none}
 .slide{flex:0 0 100%;scroll-snap-align:center;display:grid;place-items:center;padding:8px}
 .slide img{max-width:100%;max-height:100%;object-fit:contain}
+.card{display:grid;place-items:center;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,.7,.3,1);perspective:1400px}
+.card img{grid-area:1/1;max-width:calc(100vw - 20px);max-height:calc(100svh - 230px);object-fit:contain;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.card .bk{transform:rotateY(180deg);cursor:pointer}
+.card.flip{transform:rotateY(180deg)}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
 .vfoot{display:flex;justify-content:center;gap:12px;padding:6px 16px calc(env(safe-area-inset-bottom,0px) + 14px)}
 .prints{display:flex;gap:6px;padding:8px 16px 0;overflow-x:auto;scrollbar-width:none}
 .prints .opt{flex:none;padding:6px 11px;font-size:13px}
@@ -131,6 +136,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .memo{background:#2a251e;border-radius:12px;padding:14px;margin-bottom:22px}
 .tabs .grow{flex:1}
 #ghost{opacity:.42;pointer-events:none}
+#capSheet{z-index:35}
 .lamp{position:absolute;top:12px;right:12px;z-index:3;display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.55);padding:6px 12px 6px 8px;border-radius:999px;font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}
 .lamp i{width:14px;height:14px;border-radius:50%;background:#ff3b22;box-shadow:0 0 12px #ff3b22}
 .lamp.blink i{animation:lampb .5s steps(1) infinite}
@@ -259,7 +265,7 @@ video{position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;t
 </div>
 
 <div class="viewer" id="viewer" hidden>
-  <div class="vbar"><button class="back" id="vClose">← 戻る</button><b id="vCount"></b><button class="opt" id="vFuture" aria-pressed="false">1年後を見る</button></div>
+  <div class="vbar"><button class="back" id="vClose">← 戻る</button><b id="vCount"></b><span style="display:flex;gap:6px"><button class="opt" id="vFlip" aria-pressed="false">裏返す</button><button class="opt" id="vFuture" aria-pressed="false">1年後を見る</button></span></div>
   <div class="slides" id="slides"></div>
   <div class="prints" id="prints"></div>
   <div class="vfoot"><button class="btn" id="vSave">保存</button><button class="btn ghost" id="vStick">アルバム帳へ</button><button class="btn ghost" id="vDel">削除</button></div>
@@ -268,7 +274,7 @@ video{position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;t
 <div class="sheet" id="capSheet" hidden>
   <div class="panel" role="dialog" aria-label="メモを書く">
     <h2 id="capHead">写真のメモ</h2>
-    <input class="input" id="capIn" maxlength="30" autocomplete="off">
+    <input class="input" id="capIn" maxlength="40" autocomplete="off">
     <div class="row"><button class="btn" id="capOk">決める</button><button class="btn ghost" id="capTilt">かたむきを変える</button><button class="btn ghost" id="capDel">はがす</button><button class="btn ghost" id="capClose">閉じる</button></div>
   </div>
 </div>
@@ -880,7 +886,8 @@ $('#book').onclick = async e => {
 const closeCap = () => { $('#capSheet').hidden = true; edit = null; };
 $('#capClose').onclick = closeCap;
 $('#capSheet').onclick = e => { if (e.target.id === 'capSheet') closeCap(); };
-$('#capOk').onclick = async () => { if (!edit) return; const v = $('#capIn').value.trim(); if (edit.title) edit.pg.title = v; else edit.pg.items[edit.k].cap = v; await put('book', edit.pg); closeCap(); drawBook(); };
+$('#capOk').onclick = async () => { if (!edit) return; const v = $('#capIn').value.trim();
+  if (edit.photo) { const ph = await get('photos', edit.photo.id); edit.photo.back = v; if (ph) { ph.back = v; await put('photos', ph); } closeCap(); drawBackInto(vIdx); return; } if (edit.title) edit.pg.title = v; else edit.pg.items[edit.k].cap = v; await put('book', edit.pg); closeCap(); drawBook(); };
 $('#capIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('#capOk').click(); });
 $('#capTilt').onclick = async () => { if (!edit) return; const it = edit.pg.items[edit.k]; it.rot = +(Math.random() * 10 - 5).toFixed(1); it.tape = (it.tape + 1) % TAPES.length; await put('book', edit.pg); drawBook(); };
 $('#capDel').onclick = async () => {
@@ -1021,10 +1028,10 @@ async function compose(p, style, k = 0) {
   if (k > .005) agePixels(x, c.width, c.height, k);
   return await new Promise(res => c.toBlob(res, 'image/jpeg', .92));
 }
-async function saveFiles(ps) {
+async function saveFiles(ps, raw) {
   if (!ps.length) return;
-  if (S.print !== 'none' || ps.some(p => ageK(p) > .005)) toast('プリントしています…');
-  const blobs = []; for (const p of ps) blobs.push(await compose(p, S.print, ageK(p)));
+  if (!raw && S.print !== 'none' || ps.some(p => ageK(p) > .005)) toast('プリントしています…');
+  const blobs = []; for (const p of ps) blobs.push(raw ? p.blob : await compose(p, S.print, ageK(p)));
   const files = ps.map((p, i) => new File([blobs[i]], fname(p), {type:'image/jpeg'}));
   if (navigator.canShare && navigator.canShare({files})) {
     try { await navigator.share({files}); return; } catch (e) { if (e.name === 'AbortError') return; }
@@ -1042,27 +1049,106 @@ function openViewer(i) {
   $('#vFuture').hidden = !S.age;
   vUrls.forEach(u => URL.revokeObjectURL(u));
   vUrls = vPhotos.map(p => URL.createObjectURL(p.blob));
-  $('#slides').innerHTML = vUrls.map((u, k) => `<div class="slide"><img src="${u}" alt="${k + 1}枚目"></div>`).join('');
+  $('#slides').innerHTML = vUrls.map((u, k) => `<div class="slide"><div class="card"><img class="fr" src="${u}" alt="${k + 1}枚目"><img class="bk" alt="${k + 1}枚目の裏"></div></div>`).join('');
   $('#viewer').hidden = false; vIdx = i; setCount();
   requestAnimationFrame(() => $('#slides').children[i].scrollIntoView({inline:'center', block:'nearest'}));
 }
-let pUrls = {}, vFuture = false;
+let pUrls = {}, vFuture = false, vFlip = false, bkUrl = {};
+const md = t => { const d = new Date(t); return `'${String(d.getFullYear() % 100).padStart(2, '0')}.${d.getMonth() + 1}.${d.getDate()}`; };
+async function renderBack(p, fw, fh, hint) {
+  const sc = Math.min(1, 1400 / Math.max(fw, fh)), W = Math.round(fw * sc), H = Math.round(fh * sc), u = Math.min(W, H);
+  try { await document.fonts.load(`${Math.round(u * .07)}px Yomogi`); } catch (e) {}
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#f5f3ee'); g.addColorStop(1, '#ebe7de');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  // backprint watermark
+  x.save(); x.translate(W / 2, H / 2); x.rotate(-Math.PI / 7);
+  x.fillStyle = 'rgba(120,110,150,.13)'; x.font = `700 ${Math.round(u * .042)}px -apple-system,"Hiragino Sans",sans-serif`;
+  const line = 'ひとまき写真店   HITOMAKI PHOTO   ', lw = x.measureText(line).width, D = Math.hypot(W, H);
+  for (let y = -D / 2, r = 0; y < D / 2; y += u * .12, r++) for (let xx = -D / 2 - (r % 2) * lw / 2; xx < D / 2; xx += lw) x.fillText(line, xx, y);
+  x.restore();
+  // lab info line
+  const f = filmById(p.film || rollFilm[p.roll]), dev = p.devAt || rollReady[p.roll];
+  x.fillStyle = '#6f6788'; x.font = `600 ${Math.round(u * .032)}px ui-monospace,Menlo,monospace`; x.textBaseline = 'top';
+  x.fillText(`No.${p.idx}  ${f.name}${f.iso}  ${md(p.takenAt)}${dev ? '  DEV ' + md(dev) : ''}`, u * .06, u * .06);
+  // red shop stamp
+  const sw = u * .42, sh = u * .2, sx = W - sw - u * .08, sy = H - sh - u * .1;
+  x.save(); x.translate(sx + sw / 2, sy + sh / 2); x.rotate(-.06);
+  x.strokeStyle = 'rgba(196,52,40,.78)'; x.lineWidth = u * .008; x.strokeRect(-sw / 2, -sh / 2, sw, sh);
+  x.fillStyle = 'rgba(196,52,40,.82)'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = `800 ${Math.round(u * .048)}px -apple-system,"Hiragino Sans",sans-serif`; x.fillText('ひとまき写真店', 0, -sh * .18);
+  x.font = `600 ${Math.round(u * .032)}px -apple-system,"Hiragino Sans",sans-serif`; x.fillText(dev ? `お仕上がり ${new Date(dev).getMonth() + 1}月${new Date(dev).getDate()}日` : 'お仕上がり', 0, sh * .22);
+  x.restore();
+  // speckle the stamp ink
+  x.save(); x.globalCompositeOperation = 'destination-out';
+  for (let i = 0; i < 160; i++) { x.fillStyle = `rgba(0,0,0,${Math.random() * .5})`; x.fillRect(sx + Math.random() * sw, sy + Math.random() * sh, u * .006, u * .006); }
+  x.restore(); x.save(); x.globalCompositeOperation = 'destination-over'; x.fillStyle = '#eeeae2'; x.fillRect(0, 0, W, H); x.restore();
+  // ballpoint memo
+  const memo = (p.back || '').trim(), fs = Math.round(u * .075);
+  x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+  x.font = `400 ${fs}px Yomogi,"Hiragino Maru Gothic ProN",sans-serif`;
+  if (memo) {
+    x.fillStyle = 'rgba(32,52,140,.9)';
+    const maxW = W - u * .2, lines = []; let cur = '';
+    for (const ch of memo) { if (x.measureText(cur + ch).width > maxW) { lines.push(cur); cur = ch; } else cur += ch; }
+    lines.push(cur);
+    const y0 = H * .36 - (lines.length - 1) * fs * .7;
+    lines.slice(0, 6).forEach((l, k) => { x.save(); x.translate(u * .1, y0 + k * fs * 1.45); x.rotate(-.025); x.fillText(l, 0, 0); x.restore(); });
+  } else if (hint) { x.fillStyle = 'rgba(80,80,80,.35)'; x.fillText('タップしてメモを書く', u * .1, H * .4); }
+  return c;
+}
+async function drawBackInto(i) {
+  const p = vPhotos[i], card = $('#slides').children[i]?.querySelector('.card'); if (!card) return;
+  const fr = card.querySelector('.fr'), bk = card.querySelector('.bk');
+  if (!fr.complete || !fr.naturalWidth) await new Promise(r => { fr.onload = r; setTimeout(r, 1500); });
+  const c = await renderBack(p, fr.naturalWidth || 1200, fr.naturalHeight || 1800, true);
+  const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', .9));
+  if (bkUrl[i]) URL.revokeObjectURL(bkUrl[i]);
+  bkUrl[i] = URL.createObjectURL(blob); bk.src = bkUrl[i];
+  bk.style.filter = ageCss(vFuture ? 1 : ageK(p));
+}
+$('#vFlip').onclick = async () => {
+  vFlip = !vFlip;
+  const card = $('#slides').children[vIdx]?.querySelector('.card');
+  if (vFlip) { await drawBackInto(vIdx); rustle(); }
+  card && card.classList.toggle('flip', vFlip);
+  $('#vFlip').setAttribute('aria-pressed', vFlip); $('#vFlip').textContent = vFlip ? '表にもどす' : '裏返す';
+  $('#vSave').textContent = vFlip ? '裏を保存' : '保存';
+};
+$('#slides').addEventListener('click', e => {
+  if (!vFlip || !e.target.closest('.bk')) return;
+  const p = vPhotos[vIdx]; edit = {photo:p};
+  $('#capHead').textContent = '写真の裏のメモ'; $('#capIn').value = p.back || ''; $('#capIn').placeholder = '例:みんなで海へ。またいこうね';
+  $('#capTilt').hidden = $('#capDel').hidden = true; $('#capSheet').hidden = false;
+});
 $('#vFuture').onclick = () => { vFuture = !vFuture; $('#vFuture').setAttribute('aria-pressed', vFuture); $('#vFuture').textContent = vFuture ? '今にもどす' : '1年後を見る'; showPrint(); };
 async function showPrint() {
-  const i = vIdx, p = vPhotos[i], key = p.id + '|' + S.print, img = $('#slides').children[i]?.querySelector('img');
+  const i = vIdx, p = vPhotos[i], key = p.id + '|' + S.print, img = $('#slides').children[i]?.querySelector('.fr');
   if (!img) return;
   img.style.filter = ageCss(vFuture ? 1 : ageK(p));
+  if (vFlip) drawBackInto(i);
   if (S.print === 'none') { img.src = vUrls[i]; return; }
   if (!pUrls[key]) pUrls[key] = URL.createObjectURL(await compose(p, S.print));
   if (vPhotos[i] === p && !$('#viewer').hidden) img.src = pUrls[key];
 }
 function renderPrints() { $('#prints').innerHTML = PRINTS.map(([k, l]) => `<button class="opt" data-p="${k}" aria-pressed="${S.print === k}">${l}</button>`).join(''); }
 $('#prints').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; S.print = b.dataset.p; saveS(); renderPrints(); showPrint(); };
-function setCount() { renderPrints(); showPrint(); $('#vCount').textContent = `${vIdx + 1} / ${vPhotos.length}`; const b = $('#vDel'); b.dataset.sure = ''; b.textContent = '削除'; b.classList.remove('danger'); }
+function setCount() {
+  document.querySelectorAll('.card.flip').forEach(c => c.classList.remove('flip'));
+  vFlip = false; $('#vFlip').setAttribute('aria-pressed', false); $('#vFlip').textContent = '裏返す'; $('#vSave').textContent = '保存';
+  renderPrints(); showPrint(); $('#vCount').textContent = `${vIdx + 1} / ${vPhotos.length}`; const b = $('#vDel'); b.dataset.sure = ''; b.textContent = '削除'; b.classList.remove('danger'); }
 $('#slides').addEventListener('scroll', () => { const s = $('#slides'), i = Math.round(s.scrollLeft / s.clientWidth); if (i !== vIdx && vPhotos[i]) { vIdx = i; setCount(); } }, {passive:true});
-const closeViewer = () => { $('#viewer').hidden = true; Object.values(pUrls).forEach(u => URL.revokeObjectURL(u)); pUrls = {}; vUrls.forEach(u => URL.revokeObjectURL(u)); vUrls = []; $('#slides').innerHTML = ''; };
+const closeViewer = () => { $('#viewer').hidden = true; Object.values(bkUrl).forEach(u => URL.revokeObjectURL(u)); bkUrl = {}; Object.values(pUrls).forEach(u => URL.revokeObjectURL(u)); pUrls = {}; vUrls.forEach(u => URL.revokeObjectURL(u)); vUrls = []; $('#slides').innerHTML = ''; };
 $('#vClose').onclick = closeViewer;
-$('#vSave').onclick = () => saveFiles([vPhotos[vIdx]]);
+$('#vSave').onclick = async () => {
+  if (!vFlip) { saveFiles([vPhotos[vIdx]]); return; }
+  const p = vPhotos[vIdx], fr = $('#slides').children[vIdx].querySelector('.fr');
+  const c = await renderBack(p, fr.naturalWidth || 1200, fr.naturalHeight || 1800, false);
+  const k = ageK(p); if (k > .005) agePixels(c.getContext('2d'), c.width, c.height, k);
+  const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', .92));
+  saveFiles([{...p, blob, idx:p.idx + '-ura'}], true);
+};
 $('#vStick').onclick = async () => { await stick(vPhotos[vIdx]); if (albumTab === 'book') drawBook(); };
 $('#vDel').onclick = async () => {
   const b = $('#vDel');
