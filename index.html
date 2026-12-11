@@ -141,11 +141,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .pips i.on{background:var(--amber)}
 .vfoot .btn{flex:1;max-width:150px;padding:12px 6px;white-space:nowrap;font-size:15px}
 .tabs{display:flex;gap:6px;margin-bottom:16px}
-.tabs .opt{min-height:40px;padding:6px 16px}
+.tabs .opt{min-height:40px;padding:6px 13px}
 .memo{background:#2a251e;border-radius:12px;padding:14px;margin-bottom:22px}
 .tabs .grow{flex:1}
 #ghost{opacity:.42;pointer-events:none}
-#capSheet{z-index:35}
+#capSheet,#stickSheet{z-index:35}
 .lamp{position:absolute;top:12px;right:12px;z-index:3;display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.55);padding:6px 12px 6px 8px;border-radius:999px;font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}
 .lamp i{width:14px;height:14px;border-radius:50%;background:#ff3b22;box-shadow:0 0 12px #ff3b22}
 .lamp.blink i{animation:lampb .5s steps(1) infinite}
@@ -190,6 +190,20 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .pic figcaption{font:400 clamp(13px,3.6vw,18px)/1.3 Yomogi,sans-serif;color:#f1ebe0;text-align:center;margin-top:4px;min-height:1.3em}
 .pic figcaption:empty::after{content:"メモを書く";color:#6f685f}
 .input{width:100%;font:16px/1.4 inherit;padding:12px;border-radius:10px;border:1px solid #4a433a;background:#14110d;color:var(--ink);margin-top:12px}
+.sticky .page{background:#eee3c6;background-image:repeating-linear-gradient(0deg,rgba(150,115,50,.16) 0 2px,transparent 2px 10px);box-shadow:inset 0 0 0 10px #e3d6b4,inset 0 0 50px rgba(150,110,40,.25),0 6px 18px rgba(0,0,0,.5)}
+.sticky .page::before{background:linear-gradient(90deg,rgba(90,60,20,.25),transparent)}
+.sticky .page::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;background:linear-gradient(118deg,transparent 28%,rgba(255,255,255,.22) 36%,transparent 44%,transparent 62%,rgba(255,255,255,.12) 67%,transparent 72%),linear-gradient(rgba(255,220,120,var(--yel,.06)),rgba(255,220,120,var(--yel,.06)))}
+.sticky .pic::before{display:none}
+.sticky .pic img{border-width:clamp(3px,1vw,6px);box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.sticky .ptitle,.sticky .pic figcaption{color:#4a3a24}
+.sticky .pic figcaption:empty::after{color:#b3a27f}
+.sticky .pno{color:#8c7a58}
+.cork{position:relative;width:100%;max-width:560px;margin:0 auto;aspect-ratio:3/4;border-radius:4px;background:#b9875a;background-image:radial-gradient(rgba(70,40,15,.45) 1px,transparent 1.6px),radial-gradient(rgba(255,230,190,.25) 1px,transparent 1.8px),radial-gradient(rgba(90,50,20,.3) 2px,transparent 3px);background-size:5px 5px,7px 9px,23px 19px;box-shadow:inset 0 0 0 12px #8a5a33,inset 0 0 0 14px #6d4425,inset 0 0 40px rgba(60,30,10,.5),0 8px 22px rgba(0,0,0,.55);overflow:hidden;touch-action:pan-y}
+.bpin{position:absolute;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.bpin img{display:block;width:100%;border:clamp(4px,1.4vw,8px) solid #f6f2ea;border-bottom-width:clamp(10px,3.4vw,20px);box-shadow:2px 5px 10px rgba(0,0,0,.45);pointer-events:none;-webkit-user-drag:none}
+.bpin i{position:absolute;top:-4px;left:50%;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8 0 2px,transparent 3px),var(--pin);box-shadow:2px 4px 4px rgba(0,0,0,.45);z-index:1}
+.bpin.drag{cursor:grabbing}
+.bpin.drag img{box-shadow:6px 14px 20px rgba(0,0,0,.5)}
 .proj{position:fixed;inset:0;z-index:40;background:#050403;display:flex;flex-direction:column}
 .screen{flex:1;min-height:0;position:relative;display:grid;place-items:center;padding:6vmin;overflow:hidden}
 .screen img{max-width:100%;max-height:100%;object-fit:contain;filter:sepia(.12) contrast(1.06) brightness(1.04) saturate(1.05);border-radius:6px;box-shadow:0 0 60px rgba(255,220,160,.12);transition:opacity .18s,transform .35s}
@@ -250,10 +264,11 @@ video{position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;t
 
 <section id="album" class="view" hidden>
   <div class="ahead"><button class="back" id="albumBack">← カメラ</button><h1>アルバム</h1></div>
-  <div class="tabs"><button class="opt" data-tab="rolls" aria-pressed="true">フィルム</button><button class="opt" data-tab="book" aria-pressed="false">アルバム帳</button><span class="grow"></span><button class="opt" id="ageBtn" aria-pressed="true">色あせ</button></div>
+  <div class="tabs"><button class="opt" data-tab="rolls" aria-pressed="true">フィルム</button><button class="opt" data-tab="book" aria-pressed="false">アルバム帳</button><button class="opt" data-tab="board" aria-pressed="false">ボード</button><span class="grow"></span><button class="opt" id="ageBtn" aria-pressed="true">色あせ</button></div>
   <div id="memory"></div>
   <div id="rolls"></div>
   <div id="book" hidden></div>
+  <div id="board" hidden></div>
 </section>
 
 <div class="sheet" id="sheet" hidden>
@@ -280,7 +295,7 @@ video{position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;t
   <div class="vbar"><button class="back" id="vClose">← 戻る</button><b id="vCount"></b><span style="display:flex;gap:6px"><button class="opt" id="vFlip" aria-pressed="false">裏返す</button><button class="opt" id="vFuture" aria-pressed="false">1年後を見る</button></span></div>
   <div class="slides" id="slides"></div>
   <div class="prints" id="prints"></div>
-  <div class="vfoot"><button class="btn" id="vSave">保存</button><button class="btn ghost" id="vStick">アルバム帳へ</button><button class="btn ghost" id="vDel">削除</button></div>
+  <div class="vfoot"><button class="btn" id="vSave">保存</button><button class="btn ghost" id="vStick">貼る</button><button class="btn ghost" id="vDel">削除</button></div>
 </div>
 
 <div class="sheet" id="capSheet" hidden>
@@ -308,6 +323,13 @@ video{position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:0;t
 
 <div class="idxv" id="idxv" hidden><img id="idxImg" alt="インデックスプリント"><div class="row"><button class="btn" id="idxSave">保存</button><button class="btn ghost" id="idxClose">閉じる</button></div></div>
 
+<div class="sheet" id="stickSheet" hidden>
+  <div class="panel" role="dialog" aria-label="どこに貼る?">
+    <h2>どこに貼る?</h2>
+    <div class="row"><button class="btn" id="toBook">アルバム帳に貼る</button><button class="btn" id="toBoard">コルクボードに貼る</button><button class="btn ghost" id="stickClose">閉じる</button></div>
+  </div>
+</div>
+
 <div class="toast" id="toast" hidden></div>
 
 <script>
@@ -327,7 +349,7 @@ const SIZES = [12, 27, 36];
 const DEVS = [['now','すぐ'],['hour','1時間後'],['morning','翌朝9時']];
 const filmById = id => FILMS.find(f => f.id === id) || FILMS[0];
 
-let S = {date:'date', leak:false, flash:false, dust:false, wind:false, print:'none', age:true, timer:false, multi:false, half:false, zoom:1, land:false, pano:false, lens:'none', burst:false, oops:false, face:'environment', dev:'hour', size:27};
+let S = {date:'date', leak:false, flash:false, dust:false, wind:false, print:'none', age:true, timer:false, multi:false, half:false, zoom:1, land:false, paper:'paper', pano:false, lens:'none', burst:false, oops:false, face:'environment', dev:'hour', size:27};
 try { Object.assign(S, JSON.parse(localStorage.getItem('hitomaki.s') || '{}')); } catch (e) {}
 if (S.date === true) S.date = 'date'; if (S.date === false) S.date = 'off';
 const DATES = [['date','日付'],['time','日付+時刻'],['off','日付なし']];
@@ -340,12 +362,13 @@ const saveS = () => { try { localStorage.setItem('hitomaki.s', JSON.stringify(S)
 let dbp;
 function db() {
   if (!dbp) dbp = new Promise((res, rej) => {
-    const r = indexedDB.open('hitomaki', 2);
+    const r = indexedDB.open('hitomaki', 3);
     r.onupgradeneeded = () => {
       const d = r.result, has = n => d.objectStoreNames.contains(n);
       if (!has('rolls')) d.createObjectStore('rolls', {keyPath:'id'});
       if (!has('photos')) d.createObjectStore('photos', {keyPath:'id'}).createIndex('roll', 'roll');
       if (!has('book')) d.createObjectStore('book', {keyPath:'id'});
+      if (!has('board')) d.createObjectStore('board', {keyPath:'pid'});
     };
     r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
   });
@@ -1018,8 +1041,8 @@ const bookPages = async () => (await all('book')).sort((a, b) => a.n - b.n);
 function showTab(t) {
   albumTab = t;
   document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === t));
-  $('#rolls').hidden = $('#memory').hidden = t !== 'rolls'; $('#book').hidden = t !== 'book';
-  if (t === 'book') drawBook(); else renderAlbum();
+  $('#rolls').hidden = $('#memory').hidden = t !== 'rolls'; $('#book').hidden = t !== 'book'; $('#board').hidden = t !== 'board';
+  if (t === 'book') drawBook(); else if (t === 'board') drawBoard(); else renderAlbum();
 }
 document.querySelector('.tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab); };
 async function stick(p, quiet) {
@@ -1046,14 +1069,17 @@ async function drawBook() {
       return `<figure class="pic" data-pg="${pg.id}" data-k="${pg.items.indexOf(it)}" style="left:${xx}%;top:${y}%;width:${ww}%;transform:rotate(${it.rot}deg);--tape:${TAPES[it.tape % TAPES.length]}"><img src="${u}" alt=""${ageStyle(ageK(ph))}><figcaption>${cap}</figcaption></figure>`;
     }).join('');
     const title = (pg.title || '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-    html.push(`<div class="page"><div class="ptitle" data-title="${pg.id}">${title || 'タイトルを書く'}</div>${figs}<div class="pno">${pg.n}</div></div>`);
+    const yel = Math.max(0, ...items.map(([, ph]) => ageK(ph)));
+    html.push(`<div class="page" style="--yel:${(.05 + .2 * yel).toFixed(3)}"><div class="ptitle" data-title="${pg.id}">${title || 'タイトルを書く'}</div>${figs}<div class="pno">${pg.n}</div></div>`);
   }
-  const tools = '<div class="btools"><button class="btn" id="impBtn">端末の写真を貼る</button></div>';
+  box.classList.toggle('sticky', S.paper === 'sticky');
+  const tools = `<div class="btools"><button class="btn" id="impBtn">端末の写真を貼る</button><button class="opt" id="paperBtn" aria-pressed="${S.paper === 'sticky'}">${S.paper === 'sticky' ? '台紙:粘着アルバム' : '台紙:ふつう'}</button></div>`;
   box.innerHTML = tools + (ps.length ? `<div class="pages">${html.join('')}</div><p class="note" style="margin-top:10px">写真やタイトルをタップすると、メモを書けます。</p>` : '<p class="empty">アルバム帳はまだ空です。<br>写真を開いて「アルバム帳へ」を押すと、<br>ここに貼られていきます。<br>上のボタンから、端末の写真も貼れます。</p>');
   setTimeout(() => old.forEach(u => URL.revokeObjectURL(u)), 2000);
 }
 $('#book').onclick = async e => {
   if (e.target.closest('#impBtn')) { $('#impIn').click(); return; }
+  if (e.target.closest('#paperBtn')) { S.paper = S.paper === 'sticky' ? 'paper' : 'sticky'; saveS(); drawBook(); toast(S.paper === 'sticky' ? 'なつかしい粘着アルバムの台紙にしました' : 'ふつうの台紙にもどしました'); return; }
   const t = e.target.closest('[data-title]'), f = e.target.closest('[data-pg]');
   if (!t && !f) return;
   const pg = (await bookPages()).find(p => p.id === (t ? t.dataset.title : f.dataset.pg)); if (!pg) return;
@@ -1077,10 +1103,68 @@ $('#capDel').onclick = async () => {
   if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '本当にはがす?'; b.classList.add('danger'); return; }
   b.classList.remove('danger');
   const [rm] = edit.pg.items.splice(edit.k, 1);
-  if (rm && rm.pid.startsWith('imp')) await del('photos', rm.pid);
+  if (rm && rm.pid.startsWith('imp') && !(await get('board', rm.pid))) await del('photos', rm.pid);
   if (edit.pg.items.length) await put('book', edit.pg); else await del('book', edit.pg.id);
   closeCap(); drawBook();
 };
+
+/* ---------- cork board ---------- */
+const PINS = ['#d8432a', '#2f8fd0', '#f2c230', '#3aa060', '#f4f0e8'];
+let boardUrls = [];
+async function pinBoard(p) {
+  if (await get('board', p.id)) { toast('この写真はもうボードに貼ってあります'); return; }
+  const its = await all('board');
+  if (its.length >= 20) { toast('ボードがいっぱいです(20枚まで)'); return; }
+  const z = its.reduce((m, i) => Math.max(m, i.z || 0), 0) + 1;
+  await put('board', {pid:p.id, x:+(4 + Math.random() * 56).toFixed(1), y:+(3 + Math.random() * 60).toFixed(1), rot:+(Math.random() * 14 - 7).toFixed(1), pin:Math.floor(Math.random() * PINS.length), z});
+  toast('コルクボードに貼りました');
+}
+async function drawBoard() {
+  const old = boardUrls; boardUrls = [];
+  await rollMaps();
+  const its = (await all('board')).sort((a, b) => (a.z || 0) - (b.z || 0)), html = [];
+  for (const it of its) {
+    const ph = await get('photos', it.pid);
+    if (!ph) { await del('board', it.pid); continue; }
+    const u = URL.createObjectURL(ph.blob); boardUrls.push(u);
+    html.push(`<div class="bpin" data-b="${it.pid}" style="left:${it.x}%;top:${it.y}%;width:${ph.land ? 46 : 32}%;transform:rotate(${it.rot}deg);z-index:${it.z || 1};--pin:${PINS[it.pin % PINS.length]}"><i></i><img src="${u}" alt=""${ageStyle(ageK(ph))}></div>`);
+  }
+  $('#board').innerHTML = html.length ? `<p class="note" style="margin-bottom:10px">写真はドラッグで動かせます。タップで大きく見られます。</p><div class="cork" id="cork">${html.join('')}</div>` : '<p class="empty">コルクボードはまだ空です。<br>写真を開いて「貼る」→「コルクボードに貼る」で、<br>ここにピンでとめられます。</p>';
+  setTimeout(() => old.forEach(u => URL.revokeObjectURL(u)), 2000);
+}
+let bDrag = null;
+$('#board').addEventListener('pointerdown', e => {
+  const el = e.target.closest('.bpin'); if (!el) return;
+  e.preventDefault();
+  const cork = $('#cork').getBoundingClientRect();
+  const maxZ = Math.max(...[...document.querySelectorAll('.bpin')].map(b => +b.style.zIndex || 1));
+  el.style.zIndex = maxZ + 1;
+  bDrag = {el, sx:e.clientX, sy:e.clientY, x:parseFloat(el.style.left), y:parseFloat(el.style.top), cw:cork.width, ch:cork.height, moved:false};
+  el.setPointerCapture(e.pointerId); el.classList.add('drag');
+});
+$('#board').addEventListener('pointermove', e => {
+  if (!bDrag) return;
+  const dx = e.clientX - bDrag.sx, dy = e.clientY - bDrag.sy;
+  if (Math.hypot(dx, dy) > 6) bDrag.moved = true;
+  if (!bDrag.moved) return;
+  bDrag.el.style.left = Math.max(-10, Math.min(85, bDrag.x + dx / bDrag.cw * 100)) + '%';
+  bDrag.el.style.top = Math.max(-5, Math.min(88, bDrag.y + dy / bDrag.ch * 100)) + '%';
+});
+const bEnd = async e => {
+  if (!bDrag) return;
+  const d = bDrag; bDrag = null; d.el.classList.remove('drag');
+  const it = await get('board', d.el.dataset.b); if (!it) return;
+  if (!d.moved) {
+    if (e.type !== 'pointerup') return;
+    const its = (await all('board')).sort((a, b) => (a.z || 0) - (b.z || 0)), ps = [];
+    for (const i of its) { const ph = await get('photos', i.pid); if (ph) ps.push(ph); }
+    vPhotos = ps; openViewer(Math.max(0, ps.findIndex(p => p.id === it.pid)), 'board');
+  } else { tick(); }
+  it.x = +parseFloat(d.el.style.left).toFixed(1); it.y = +parseFloat(d.el.style.top).toFixed(1); it.z = +d.el.style.zIndex;
+  await put('board', it);
+};
+$('#board').addEventListener('pointerup', bEnd);
+$('#board').addEventListener('pointercancel', bEnd);
 
 /* ---------- import from device ---------- */
 let impFiles = [];
@@ -1227,7 +1311,9 @@ async function saveFiles(ps, raw) {
   }
 }
 let vUrls = [];
-function openViewer(i) {
+let vMode = '';
+function openViewer(i, mode = '') {
+  vMode = mode; $('#vStick').textContent = mode === 'board' ? 'ボードからはずす' : '貼る';
   vFuture = false; $('#vFuture').setAttribute('aria-pressed', false); $('#vFuture').textContent = '1年後を見る';
   $('#vFuture').hidden = !S.age;
   vUrls.forEach(u => URL.revokeObjectURL(u));
@@ -1337,13 +1423,23 @@ $('#vSave').onclick = async () => {
   const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', .92));
   saveFiles([{...p, blob, idx:p.idx + '-ura'}], true);
 };
-$('#vStick').onclick = async () => { await stick(vPhotos[vIdx]); if (albumTab === 'book') drawBook(); };
+$('#vStick').onclick = async () => {
+  if (vMode !== 'board') { $('#stickSheet').hidden = false; return; }
+  const p = vPhotos[vIdx]; await del('board', p.id); toast('ボードからはずしました');
+  if (p.roll === 'import' && !(await bookPages()).some(pg => pg.items.some(i => i.pid === p.id))) await del('photos', p.id);
+  vPhotos.splice(vIdx, 1); drawBoard();
+  if (!vPhotos.length) closeViewer(); else openViewer(Math.min(vIdx, vPhotos.length - 1), 'board');
+};
+$('#toBook').onclick = async () => { $('#stickSheet').hidden = true; await stick(vPhotos[vIdx]); if (albumTab === 'book') drawBook(); };
+$('#toBoard').onclick = async () => { $('#stickSheet').hidden = true; await pinBoard(vPhotos[vIdx]); if (albumTab === 'board') drawBoard(); };
+$('#stickClose').onclick = () => { $('#stickSheet').hidden = true; };
+$('#stickSheet').onclick = e => { if (e.target.id === 'stickSheet') $('#stickSheet').hidden = true; };
 $('#vDel').onclick = async () => {
   const b = $('#vDel');
   if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '本当に削除?'; b.classList.add('danger'); return; }
   await del('photos', vPhotos[vIdx].id); vPhotos.splice(vIdx, 1);
-  if (!vPhotos.length) { closeViewer(); renderAlbum(); return; }
-  openViewer(Math.min(vIdx, vPhotos.length - 1)); renderAlbum();
+  if (!vPhotos.length) { closeViewer(); renderAlbum(); if (vMode === 'board') drawBoard(); return; }
+  openViewer(Math.min(vIdx, vPhotos.length - 1), vMode); renderAlbum(); if (vMode === 'board') drawBoard();
 };
 document.addEventListener('keydown', e => {
   if ($('#viewer').hidden) return;
